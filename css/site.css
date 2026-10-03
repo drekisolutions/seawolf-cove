@@ -330,3 +330,4 @@ body { background: var(--abyss); color: var(--sc-ink); }
   .field:nth-child(odd):not(.field--wide) { border-right: 0; }
   .ticket__foot .btn { width: 100%; }
 }
+.story__motto { font: 900 clamp(2rem, 3.6vw, 3rem)/.95 var(--sc-font-display); text-transform: uppercase; color: var(--white) !important; letter-spacing: .01em; }

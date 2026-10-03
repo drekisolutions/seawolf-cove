@@ -291,15 +291,19 @@ const pages = [
   <h2 id="deposits" class="sc-display sc-display--md" style="margin:0 0 2rem">Or start with a deposit</h2>
   <div class="grid">${customs.map((p, i) => card(p, i, "")).join("")}</div>
 </section>` }),
-  simple({ file: "story.html", key: "story", title: "Our Story", description: "Seawolf Cove is a mother and daughter 3D printing shop in Adrian, Michigan.",
-    body: `<header class="page-head"><span class="data">Adrian, Michigan</span><h1>Built for you.<br><span class="teal">Made to last.</span></h1><p>A small family print shop on the Great Lakes.</p></header>
+  simple({ file: "story.html", key: "story", title: "Our Story", description: "Practical prints, clever solutions, made in Michigan. Seawolf Cove designs and 3D prints useful things in Adrian, Michigan.",
+    body: `<header class="page-head"><span class="data">Adrian, Michigan</span><h1>Practical prints.<br><span class="teal">Clever solutions.</span></h1><p>Made in Michigan.</p></header>
 <div class="pdp" style="margin-top:3rem">
-  <div class="pdp__main"><img src="assets/products/custom-design/2.webp" alt="Our printer at work on a purple wolf figure" width="1400" height="1400" loading="lazy"></div>
+  <div class="pdp__main"><img src="assets/products/custom-design/2.webp" alt="The shop's printer at work on a purple wolf figure" width="1400" height="1400" loading="lazy"></div>
   <div class="prose">
-    <p>Seawolf Cove started as a way for Brea and her daughter to spend time together while making practical things that keep everyday life a little more organized. What began as a hobby grew into a small family business.</p>
-    <p>We focus on organization and utility: batteries, cables, canning lids, a headset that needs a home, a bed frame that keeps knocking the wall. Every piece is printed to order and inspected before it ships.</p>
-    <p>We don't currently create every design ourselves. Some pieces are made from designs by talented independent designers whose work we are licensed to produce, and we credit them on every product page. Others, like the magnetic bed bumper, are designed here.</p>
+    <p>Seawolf Cove is a small, Michigan-based shop creating practical, clever, and occasionally downright nerdy things designed to make everyday life a little easier.</p>
+    <p>We design and 3D print our products ourselves, with a focus on useful organization, household solutions, accessibility, hobby gear, and everyday problem-solvers. If there's a better way to hold it, organize it, store it, mount it, or use it, we like figuring it out.</p>
+    <p>Every product starts with an idea, gets designed and tested in-house, and is made to order right here in our workshop. We care about making things that aren't just cool to look at, but are actually useful, durable, and worth having.</p>
+    <h2>A simple idea</h2>
+    <p class="story__motto">Make useful things. Solve little problems. Keep creating.</p>
+    <p>Designed. Tested. Printed in Michigan. Thanks for stopping by and supporting a small business.</p>
     <h2>Credited designers</h2>
+    <p>A few pieces are printed from designs by independent designers, used with their licence and credited on each product page.</p>
     <ul>${data.products.filter((p) => p.credit).map((p) => `<li><a href="product/${p.slug}.html">${esc(p.name)}</a>: ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</li>`).join("")}</ul>
     <h2>About the layer lines</h2>
     <p>Look close at anything we make and you'll see fine horizontal lines. That's each layer of the print, laid down one pass at a time. It's a normal part of 3D printing, and it's how you know it was made here.</p>
