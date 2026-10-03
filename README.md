@@ -39,7 +39,11 @@ Edit `data/products.json` (prices are in cents), then run `node tools/build-page
 ## Files
 
 - `src/index.html`: home page source (built into `index.html`)
-- `tools/build-pages.mjs`: generates every page; edit templates here
-- `css/site.css`, `css/home.css`, `js/*.js`: design system, water nav and lake, cursor, buttons, print reveal, bag, shop
+- `tools/build-pages.mjs`: generates every page, including the shared header, footer and the work-order quote form; edit templates here
+- `css/site.css`: brand tokens (orca kit v1.0, Shipwright type), header, buttons, bag, shop, product pages, quote form
+- `css/home.css`, `js/home.js`: the home page (work-order ticket and stamps, hero planes, the sketch-to-part morph and orbit clip, the close)
+- `js/site.js`: header behaviour, mobile menu, and the quote form, which opens the visitor's email app addressed to info@seawolfcove.com
+- `js/bag.js`, `js/shop.js`: bag and Stripe checkout, shop filters, product gallery
+- `assets/brand/`: logos from the brand kit; `assets/v2/`: generated hero, morph frames and the orbit clip
 - `scrollcraft.js`, `scrollcraft.css`: scroll engine (unmodified)
-- `assets/gen/`: generated atmosphere plates and product cutouts; `assets/macro*.mp4`: the scrub clip
+- `lab/pages-check.mjs`: checks every page and the bag, menu and quote form in headless Chrome

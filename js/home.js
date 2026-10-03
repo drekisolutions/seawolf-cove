@@ -1,136 +1,156 @@
-/* Home only: pointer depth on the hero planes, and rail item indices for the
-   staggered settle. Pointer depth is additive; touch and reduced-motion
-   visitors get the full composition without it. */
+/* Seawolf Cove home. Page-local choreography on top of the scrollcraft engine:
+   - bench: hero planes driven by their own progress and the pointer
+   - the work order: stations stamped as their moment lands (the signature)
+   - design & approve: sketch, model, part, then the orbit clip under the hand
+   - close: the stamped ticket tears away to a blank one (the form)
+   The engine is untouched. */
 (function () {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const mobile = matchMedia("(max-width: 860px)").matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ramp = (v, a, b) => clamp((v - a) / (b - a));
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
 
-  document.querySelectorAll(".rail .card").forEach((c, i) => c.style.setProperty("--i", i));
-  document.querySelectorAll(".rail .card .card__frame").forEach((f) => f.dataset.axis = "x");
+  /* pinned progress, measured the way the engine measures it */
+  const pinP = (el) => {
+    const r = el.getBoundingClientRect();
+    return clamp(-r.top / Math.max(1, r.height - innerHeight));
+  };
 
-  initLayers();
+  /* ------------------------------------------------------------ stamps --- */
+  const order = document.querySelector(".order");
+  const stamped = new Set();
+  function stamp(key) {
+    if (!order || stamped.has(key)) return;
+    stamped.add(key);
+    const s = order.querySelector(`[data-stamp="${key}"]`);
+    if (!s) return;
+    s.style.setProperty("--r", (Math.random() * 14 - 9).toFixed(1) + "deg");
+    s.classList.add("is-on");
+    const li = s.closest("li");
+    li.style.setProperty("--r", (Math.random() * 10 - 6).toFixed(1) + "deg");
+    li.classList.add("is-stamped");
+    li.classList.remove("is-thud"); void li.offsetWidth; li.classList.add("is-thud");
+  }
 
-  const hero = document.querySelector(".hero");
-  if (!hero || reduce || !fine) return;
-  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-  hero.addEventListener("pointermove", (e) => {
-    tx = (e.clientX / innerWidth) * 2 - 1;
-    ty = (e.clientY / innerHeight) * 2 - 1;
-    if (!raf) raf = requestAnimationFrame(tick);
-  });
-  hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
-  /* "Get close": a print head re-traces the layer lines as you scroll (every
-     visitor), and a loupe magnifies the live frame under the cursor (desktop). */
-  function initLayers() {
-    const act = document.querySelector("#layers");
-    if (!act || reduce) return;
-    const stage = act.querySelector(".layers__stage");
-    const trace = act.querySelector(".layers__trace");
-    const ctx = trace.getContext("2d");
-    const video = act.querySelector("video");
-    const poster = act.querySelector(".sc-stage__poster");
-    let W = 0, H = 0, dpr = 1, visible = false, t0 = performance.now();
+  /* where the visitor is: one station current at a time */
+  const links = order ? [...order.querySelectorAll("a")] : [];
+  const stations = links.map((a) => document.querySelector(a.getAttribute("href")));
+  function current() {
+    let cur = -1;
+    stations.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.55) cur = i; });
+    links.forEach((a, i) => { if (i === cur) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
+  }
 
-    const size = () => {
-      const r = stage.getBoundingClientRect();
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height;
-      trace.width = W * dpr; trace.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    size(); new ResizeObserver(size).observe(stage);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(draw); }).observe(act);
-
-    /* progress across the act's whole on-screen life, like the clip */
-    const progress = () => {
-      const r = act.getBoundingClientRect();
-      return Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + innerHeight)));
-    };
-
-    function draw(now) {
-      if (!visible) return;
-      const p = progress();
-      const gap = W < 700 ? 13 : 17;
-      const x0 = W * 0.38, x1 = W * 0.96, y0 = H * 0.14, y1 = H * 0.86;
-      const lines = Math.floor((y1 - y0) / gap);
-      const done = Math.min(lines - 1, Math.floor(p * 1.25 * lines));
-      ctx.clearRect(0, 0, W, H);
-      ctx.lineCap = "round";
-      /* the layers bow with the curved wall of the print, so the bead does too */
-      const arc = (x) => { const u = (x - x0) / (x1 - x0); return -Math.sin(u * Math.PI) * gap * 1.6 + u * gap * 1.2; };
-      const TRAIL = 9;
-      /* the last few finished layers: warm beads that cool and fade behind the head */
-      for (let i = Math.max(0, done - TRAIL); i < done; i++) {
-        const y = y0 + i * gap;
-        const age = (done - i) / TRAIL;
-        ctx.strokeStyle = `rgba(${Math.round(240 - age * 110)},${Math.round(150 - age * 60)},${Math.round(120 + age * 10)},${0.55 * (1 - age)})`;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        for (let x = x0; x <= x1; x += 16) x === x0 ? ctx.moveTo(x, y + arc(x)) : ctx.lineTo(x, y + arc(x));
-        ctx.stroke();
-      }
-      /* the current layer: the head sweeps back and forth along it, laying the bead */
-      const y = y0 + done * gap;
-      const sweep = ((now - t0) / 1400) % 2;
-      const k = sweep < 1 ? sweep : 2 - sweep;
-      const ease = k * k * (3 - 2 * k);
-      const dir = done % 2 === 0;
-      const hx = dir ? x0 + (x1 - x0) * ease : x1 - (x1 - x0) * ease;
-      const g = ctx.createLinearGradient(dir ? x0 : x1, y, hx, y);
-      g.addColorStop(0, "rgba(232,130,111,0.1)"); g.addColorStop(1, "rgba(244,195,168,0.95)");
-      ctx.strokeStyle = g; ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      const from = dir ? x0 : x1, step = dir ? 12 : -12;
-      ctx.moveTo(from, y + arc(from));
-      for (let x = from; dir ? x < hx : x > hx; x += step) ctx.lineTo(x, y + arc(x));
-      ctx.lineTo(hx, y + arc(hx));
-      ctx.stroke();
-      const hy = y + arc(hx);
-      /* nozzle: a hot point with a soft bloom, and the head above it */
-      const bloom = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26);
-      bloom.addColorStop(0, "rgba(244,195,168,0.9)"); bloom.addColorStop(0.3, "rgba(232,130,111,0.35)"); bloom.addColorStop(1, "rgba(232,130,111,0)");
-      ctx.fillStyle = bloom; ctx.beginPath(); ctx.arc(hx, hy, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#F6F2EE"; ctx.beginPath(); ctx.arc(hx, hy, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(246,242,238,0.85)";
-      ctx.fillRect(hx - 9, hy - 16, 18, 8);
-      ctx.fillRect(hx - 2, hy - 9, 4, 5);
-      requestAnimationFrame(draw);
-    }
-
-    if (!fine) return;
-    const loupe = act.querySelector(".layers__loupe");
-    const lc = loupe.querySelector("canvas");
-    const lctx = lc.getContext("2d");
-    const L = 220, ZOOM = 1.8;
-    lc.width = L * dpr; lc.height = L * dpr;
-    let mx = 0, my = 0, lx = 0, ly = 0, on = false, raf = 0;
-    stage.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; on = true; lx = mx = e.clientX; ly = my = e.clientY; loupe.classList.add("is-on"); if (!raf) raf = requestAnimationFrame(lens); });
-    stage.addEventListener("pointermove", (e) => { mx = e.clientX; my = e.clientY; });
-    stage.addEventListener("pointerleave", () => { on = false; loupe.classList.remove("is-on"); });
-    function lens() {
-      lx += (mx - lx) * 0.22; ly += (my - ly) * 0.22;
-      const r = stage.getBoundingClientRect();
-      const x = lx - r.left, y = ly - r.top;
-      loupe.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      /* sample whatever is on screen: the decoded frame once painted, else the poster */
-      const src = video && video.readyState >= 2 && video.closest(".sc-has-clip") ? video : poster;
-      const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
-      if (sw && sh) {
-        const cover = Math.max(r.width / sw, r.height / sh);
-        const ox = (r.width - sw * cover) / 2, oy = (r.height - sh * cover) / 2;
-        const size = L / ZOOM / cover;
-        const sx = (x - ox) / cover - size / 2, sy = (y - oy) / cover - size / 2;
-        lctx.drawImage(src, sx, sy, size, size, 0, 0, lc.width, lc.height);
-      }
-      raf = on || Math.abs(mx - lx) > 0.5 ? requestAnimationFrame(lens) : 0;
+  /* flow stations stamp once they are properly read, pinned ones from p */
+  const stampWhen = { share: 0.42, quote: 0.5, print: 0.45, ship: 0.5 };
+  function flowStamps() {
+    for (const key of ["share", "quote"]) {
+      if (stamped.has(key)) continue;
+      const el = document.querySelector(`[data-station="${key}"]`);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * (1 - stampWhen[key]) && r.bottom > 0) stamp(key);
     }
   }
 
-  function tick() {
-    x += (tx - x) * 0.08; y += (ty - y) * 0.08;
-    hero.style.setProperty("--hx", x.toFixed(4));
-    hero.style.setProperty("--hy", y.toFixed(4));
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+  /* ------------------------------------------------------------- bench --- */
+  const bench = document.querySelector("[data-bench]");
+  const benchAct = bench && bench.closest("[data-sc-act]");
+  let mx = 0, tmx = 0;
+  if (bench && fine && !reduce) {
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") tmx = (e.clientX / innerWidth - 0.5) * 2; }, { passive: true });
+  }
+
+  /* ------------------------------------------------------------- morph --- */
+  const morph = document.querySelector("[data-morph]");
+  const video = morph && morph.querySelector(".morph__video");
+  let vReady = false, vTarget = 0, vSeeking = false;
+  function loadVideo() {
+    if (!video || reduce || video.dataset.loaded) return;
+    video.dataset.loaded = "1";
+    const src = mobile ? video.dataset.srcMobile : video.dataset.src;
+    /* fetched as a blob so seeking never depends on HTTP range support */
+    fetch(src).then((r) => r.blob()).then((b) => {
+      video.src = URL.createObjectURL(b);
+      video.addEventListener("loadeddata", () => { vReady = true; }, { once: true });
+      video.addEventListener("seeked", () => { vSeeking = false; if (morph.dataset.phase === "part") video.classList.add("is-live"); });
+      video.load();
+    }).catch(() => {});
+  }
+  if (morph) {
+    new IntersectionObserver((es) => { if (es[0].isIntersecting) loadVideo(); }, { rootMargin: "150% 0px" }).observe(morph);
+  }
+  function drawMorph() {
+    const r = morph.getBoundingClientRect();
+    if (r.bottom < -innerHeight || r.top > innerHeight * 2) return;
+    const p = pinP(morph);
+    const dd = ease(ramp(p, 0.03, 0.26));
+    const m1 = ramp(p, 0.30, 0.47);
+    const m2 = ramp(p, 0.50, 0.60);
+    const s = morph.style;
+    s.setProperty("--dd", dd.toFixed(4));
+    s.setProperty("--m1", m1.toFixed(4));
+    s.setProperty("--m2", m2.toFixed(4));
+    const phase = m2 >= 1 ? "part" : m1 > 0.5 ? "cad" : "sketch";
+    if (morph.dataset.phase !== phase) morph.dataset.phase = phase;
+    if (p >= 0.52) stamp("design");
+    /* the clip starts on the part frame and keeps turning through the exit
+       slide, so it never freezes while the stage leaves (clip time != cue time) */
+    if (video && vReady) {
+      const life = clamp((innerHeight - r.top) / (r.height + innerHeight));
+      const startLife = (innerHeight + 0.58 * (r.height - innerHeight)) / (r.height + innerHeight);
+      const tt = ramp(life, startLife, 1) * (video.duration - 0.05);
+      vTarget = Number.isFinite(tt) ? tt : 0;
+      if (m2 < 1) video.classList.remove("is-live");
+    }
+  }
+  function stepVideo() {
+    if (!video || !vReady || vSeeking) return;
+    const cur = video.currentTime;
+    const next = cur + (vTarget - cur) * 0.2;
+    if (Math.abs(next - cur) < (mobile ? 0.02 : 0.008)) return;
+    vSeeking = true;
+    video.currentTime = next;
+  }
+
+  /* -------------------------------------------------------------- ship --- */
+  const ship = document.querySelector('[data-station="ship"]');
+  const print = document.querySelector('[data-station="print"]');
+
+  /* -------------------------------------------------------------- loop --- */
+  function frame() {
+    if (bench && benchAct) {
+      const r = benchAct.getBoundingClientRect();
+      if (r.bottom > 0) {
+        bench.style.setProperty("--hp", reduce ? "0" : pinP(benchAct).toFixed(4));
+        mx += (tmx - mx) * 0.06;
+        bench.style.setProperty("--mx", mx.toFixed(4));
+      }
+    }
+    if (morph) drawMorph();
+    stepVideo();
+    if (print && pinP(print) >= stampWhen.print) stamp("print");
+    if (ship && pinP(ship) >= stampWhen.ship) stamp("ship");
+    flowStamps();
+    current();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ------------------------------------------------------------- close --- */
+  const pad = document.querySelector(".close__pad");
+  if (pad) {
+    const tear = () => {
+      ["share", "quote", "design", "print", "ship"].forEach(stamp);
+      pad.classList.add("is-torn");
+    };
+    pad.addEventListener("focusin", tear);
+    pad.addEventListener("pointerdown", tear);
+    new IntersectionObserver((es, io) => {
+      if (es[0].isIntersecting) { setTimeout(tear, reduce ? 0 : 450); io.disconnect(); }
+    }, { threshold: 0.45 }).observe(pad);
   }
 })();

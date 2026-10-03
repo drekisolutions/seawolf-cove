@@ -1,43 +1,91 @@
-# Seawolf Cove: brief
+# Seawolf Cove: brief (v2, orca rebrand)
 
-Self-authored from the approved plan (`~/.claude/plans/use-the-brand-kit-prancy-marshmallow.md`) and the owner's answers: Stripe checkout on our own products page (not Etsy), Higgsfield generation approved, build approved. Not a full interview; the vibe and journey below are authored decisions.
+Interviewed 2026-10-03. The answers below are the owner's choices from that session. Where a topic was not asked directly, the line is marked **authored** and follows from those choices and the new brand kit.
 
-1. **Vibe:** dusk on the lake; warm, tactile, a little playful; never corporate. References: the badge itself (orca, Great Lakes sunset), a quiet shoreline at golden hour, a printer at work.
-2. **Journey:** surface (who and where) → promise → the range (organization, utility) → the proof (layer lines) → care (accessibility) → trust (real reviews, the family) → invitation (custom work).
-3. **Energy:** calm open, a lift on the dive, quiet rail and grid, the loudest moment is the macro push-in, softer through accessibility and reviews, resolved and still at the close.
-4. **Feeling curve**
-   - Hero: warmth and awe. The sunset, the jars, then the water rises and we go under.
-   - Statement: calm confidence. A drawing of the jar builds itself.
-   - Organization rail: curiosity. Things slide past and print into place.
-   - Utility grid: play. Cards tilt toward the cursor.
-   - Layers (peak): intimacy. The camera pushes into the layer lines.
-   - Accessibility: tenderness. Two tools for hands that hurt.
-   - Voices: warmth. Real buyers, real words.
-   - The deep (close): belonging and resolve. The cursor becomes the print nozzle; "Creativity runs deep." holds.
-5. **The one thing:** the nav is calm water; the hero lake ripples under the cursor.
-6. **Range:** playful-premium with maker-data accents. Not cream-and-brass, not AI gradients.
-7. **Structure:** distinct scenes on one continuous descent (drift through the badge palette). Not worldflight.
-8. **Assets:** brand kit badge and palette; 14 Etsy listings with photos; generated sunset, hills, water, underwater plates and one macro clip (atmosphere only, never a product).
+Supersedes the v1 "dusk descent" brief. The v1 build stays in `FINGERPRINTS.md`.
 
-**Peak:** "It's the site where you scroll down a lake and then zoom into the layers of a 3D print until you can see how it was made." Lives in act 5, largest span on the page (2.9).
+## Inputs
 
-**Tell-someone sentence:** It's the site where scrolling is the print head.
+- **Brand kit:** `Seawolf Cove brand kit.zip` (v1.0). Orca emblem, lockup and wordmark. Six colours: Abyss `#060B16`, Deep Hull `#12262E`, Cove Teal `#2E8A8A`, Surf `#4FB0AC`, Orca White `#ECEDE8`, Fog `#8E9A9E`. Rules: Abyss covers about 70% of any layout. Cove Teal is for 18px and up only; Surf is the small-text teal.
+- **Type direction:** 1a Shipwright (owner's choice). Big Shoulders Display 800/900, Public Sans 400/600, IBM Plex Mono 500 for specs, dimensions and step numbers.
+- **Etsy custom-work graphic** (`il_1588xN.8281564310_izhu.jpg`). It sets the story and the voice: "Custom work. Your idea. Made real." Five steps: Contact me, Get a quote, Design & approve, Print & check, Pack & ship. "Perfect for": replacement parts, brackets & mounts, adapters, tools & fixtures, prototypes, organizers. Written in the first person ("I'll design and 3D print...").
+- **Real facts:** a $10 deposit starts a custom project. Final price depends on size, material, print time and complexity, and is agreed before production. PLA or PETG. Made in Michigan. Quote email: info@seawolfcove.com.
 
-**Authored silence:** the beat at the end of the hero ("Under the surface, everything has a place.") holds on dusk water on purpose.
+## The eight topics
 
-**Grammar:** new, "Descent catalog". One vertical dive; chrome is a water nav plus a depth gauge that jumps between zones; every product carries the same label schema (name, what it fixes, price); one scrub only; no centered body copy; no full-frame scrims.
+1. **Vibe:** "Workshop precise" (owner picked mockup A out of three). A machinist's bench at night: technical drawing, mono spec labels, dark Great Lakes water. Calm and exact, with one big moment. References (authored): an engineering drawing sheet, a lit workbench after dark, a shop work-order ticket.
+2. **Journey:** the brand's own five steps, custom work first. Ready-made products come second. **(owner: "Custom-first")**
+3. **Energy (authored):** a quiet, confident open; brisk through steps 1 and 2; the loudest moment is step 3, where the sketch becomes a part; steady through print and ship; quiet and practical at the close.
+4. **Feeling, stage by stage, and the one moment:** see the curve below. One moment: **"Sketch becomes part"** (owner's choice).
+5. **What no other site does:** the work order fills itself in. A shop ticket rides along the page and gets stamped at each step. At the end it comes back blank, and the visitor fills it in for their own part. **(authored, built on the owner's peak choice)**
+6. **Range:** premium-minimal leaning dense. Drawing-sheet precision, not luxury air. **(authored, from the choice of A)**
+7. **One world or scenes:** distinct stations of one job, not a continuous flight. **(authored)**
+8. **Assets:** generation approved (owner). Real Etsy photos of finished prints, including the printer at work. The brand kit's logos are small (emblem 240px, lockup 630px), so they are used only at small sizes.
 
-**Signature move:** "Printed by scroll". Product images print into existence in 36 stepped layers with a glowing nozzle line and a sweeping head; the depth gauge fills as a stack of layers; in the close the cursor extrudes a layered trail.
+## Feeling curve
+
+| Act | Feeling | What causes it |
+|---|---|---|
+| 1 Bench (hero) | Recognition, a spark | A sketch on the bench beside the finished part, the lake at night through the window. The sheet slides away as you scroll in. |
+| 2 You share it | Relief | "Send a photo, a sketch, or the broken part." Three things anyone already has. |
+| 3 Get a quote | Trust, held breath | One plain promise in a quiet frame: a real price before anything is made, $10 to start. The quiet before the peak. |
+| 4 Design & approve (peak) | Awe | The pencil sketch turns into a CAD model, then into the real printed part, which then turns in front of you. |
+| 5 Print & check | Confidence | Real prints from the shop travel sideways, each with a plain label. |
+| 6 Pack & ship | Warmth | Made in Michigan, real buyers' words. |
+| 7 Ready-made | Curiosity | The shop's own designs, in a quick grid. |
+| 8 Your work order (close) | Readiness | The ticket comes back blank, and the visitor fills it in. |
+
+**Peak:** "I scrolled and the pencil drawing turned into a real plastic part, and then it spun round like it was sitting on my desk." Lives in act 4, with the largest span on the page.
+
+**Tell-someone sentence:** It's the site where you watch one job get stamped through the shop, and then the ticket comes back blank for your own idea.
+
+**Authored silence:** act 3 is a near-empty screen on purpose (a flow section, not a pin). It holds one line so the peak has something to arrive from.
+
+## Grammar: Work order (new)
+
+The page is one custom job travelling through the shop's five stations. Stations are the unit, not chapters or acts.
+
+- **Chrome:** a work-order ticket fixed at the left edge (a bottom strip on phones). It lists the five stations, each one clickable, and it is the navigation. The top bar is only the lockup and "Request a quote".
+- **Every station uses one schema:** station number, verb line, what you do, what I do. Labels are facts, not slogans.
+- **Hero:** the bench, already in progress. Layered planes, with copy on the shadow side.
+- **Close:** the ticket itself as a real form. No spotlight, no magnet, no pinned finale.
+- **Forbids:** full-bleed scrims, centred body copy, a second scrub, `spotlight`, `magnet`, kinetic headline stacks, product cards in the station sequence (products live in act 7 only), invented numbers.
+
+**Signature move:** "Stamped through the shop". When a station's moment lands, a rubber stamp hits that line of the ticket (RECEIVED, QUOTED, APPROVED, PRINTED, SHIPPED), with ink spread and a slight random rotation. At the close the stamped ticket flips over to a blank one, which is the quote form.
 
 ## Score
 
 | # | Act | Device | Span |
 |---|---|---|---|
-| 1 | Hero, the breach | pin + layered parallax planes + pointer depth + live lake | 2.3 |
-| 2 | Statement | pin + kinetic + self-drawing SVG | 2.0 |
-| 3 | Organization | pan rail with print reveal | 5.2 |
-| 4 | Utility | flow grid + tilt | flow |
-| 5 | The layers (peak) | scrub | 2.9 |
-| 6 | Accessibility | pin + cue sequence | 2.2 |
-| 7 | Voices | flow + stagger | flow |
-| 8 | The deep (close) | pin + spotlight + magnet + nozzle trail | 1.4 |
+| 1 | Bench | pin + layered parallax planes + pointer depth | 1.6 |
+| 2 | You share it | flow + in (stagger) | flow |
+| 3 | Get a quote | flow + reveal: one wide wipe on the quote line, held silence | flow (about 1.2vh) |
+| 4 | Design & approve (peak) | pin + registered morph (sketch, CAD, part) + self-drawing dimension SVG, ending in a scrub orbit | 3.4 |
+| 5 | Print & check | pan rail of real prints | ~4 |
+| 6 | Pack & ship | pin + cue sequence (reviews one at a time) | 1.8 |
+| 7 | Ready-made | flow grid + tilt | flow |
+| 8 | Work order | flow, real form | flow |
+
+Device families: pin, parallax, in, reveal, kinetic-free morph, scrub (one), pan, cue sequence, tilt. No family repeats back to back. The two adjacent flow sections (2, 3) use different devices: a stagger, then a wipe.
+
+## Feel check (2026-10-03, after the first full build)
+
+Scrolled cold and wrote one word per act before re-reading this file.
+
+| Act | Intended | Felt | Change |
+|---|---|---|---|
+| 1 Bench | Recognition, a spark | Recognition | none |
+| 2 You share it | Relief | Relief ("that's all?") | none |
+| 3 Get a quote | Trust, held breath | Steady, quiet | none; it works as the silence |
+| 4 Design & approve | Awe | Awe: the white sheet after dark water is the biggest change on the page and holds the most scroll | none |
+| 5 Print & check | Confidence | Confidence | none |
+| 6 Pack & ship | Warmth | Loud: reviews set in display caps shouted | reviews reset in Public Sans, regular weight, with real quote marks |
+| 7 Ready-made | Curiosity | Curiosity | none |
+| 8 Work order | Readiness | Readiness; the ticket tearing away lands, and the form holds with the footer below | none |
+
+## Verified
+
+- scroll-craft harness, desktop 1440x900, phone 390x844, reduced motion: no dead scroll; all cues clear 4.5:1 at their worst frame after the hero scrim was added.
+- All 20 pages at desktop and phone: no console errors, no failed requests, no broken images, no sideways scroll (`lab/pages-check.mjs`).
+- Bag add, drawer, mobile menu (Escape closes), quote form (required fields block; filled form writes the email and shows the status line).
+- Not verified: a real phone, and an actual email client opening from the form.

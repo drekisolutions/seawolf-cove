@@ -1,5 +1,18 @@
 # Seawolf Cove website: handoff
 
+## v2: orca rebrand (2026-10-03, branch `rebrand-orca`, not deployed)
+
+The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal palette, Big Shoulders Display, Public Sans and IBM Plex Mono). The home page was rebuilt around custom work: one job travels through the shop's five steps (share, quote, design, print, ship), with a work-order ticket as the navigation that gets stamped as you go.
+
+- **Quote requests** go to **info@seawolfcove.com**. The form opens the visitor's email app with the request written out, so they can attach photos. Nothing is stored on the site. Make sure that mailbox exists and is checked.
+- The **$10 project deposits** (Custom Design, Print My STL, Replacement Parts) still work through Stripe and sit under the form on the Custom page.
+- **New images** (Higgsfield): the night workbench, the bracket cutout and sketch sheet, the sketch, CAD and printed frames, and the orbit clip. The bracket is an illustration of the process, not a product for sale. Real Etsy photos are used for everything sold.
+- **To go live:** review at `npm run dev`, then merge `rebrand-orca` into `main` and push. Vercel deploys on push.
+- **Brand assets needed:** the kit's logo files are small (lockup 630px, emblem 240px) with a solid dark background. They are fine on the dark site, but a transparent or vector logo would be sharper.
+
+Everything below describes v1 and still applies to checkout, products and hosting.
+
+
 Prepared 2026-10-03 by Dreki Solutions.
 
 ## Where everything is

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Bold poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--abyss:#060B16;--hull:#12262E;--teal:#2E8A8A;--surf:#4FB0AC;--white:#ECEDE8;--fog:#8E9A9E}
+*{box-sizing:border-box;margin:0}
+body{background:var(--abyss);color:var(--white);font:400 17px/1.5 "Public Sans",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono{font:500 13px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.hero{position:relative;height:100vh;min-height:720px;overflow:hidden}
+.marquee{height:44px;background:var(--teal);color:var(--abyss);display:flex;align-items:center;overflow:hidden;white-space:nowrap;font:900 20px/1 "Big Shoulders Display";letter-spacing:.06em;text-transform:uppercase}
+.marquee span{padding-right:48px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:3px solid var(--white)}
+nav img{height:52px;mix-blend-mode:lighten}
+nav ul{display:flex;gap:34px;list-style:none;padding:0;font:900 22px/1 "Big Shoulders Display";text-transform:uppercase;letter-spacing:.04em}
+nav a{color:var(--white);text-decoration:none}
+.cta{background:var(--white);color:var(--abyss)!important;padding:14px 22px;font:900 22px/1 "Big Shoulders Display";text-transform:uppercase;letter-spacing:.04em;text-decoration:none}
+h1{position:absolute;left:36px;top:146px;font:900 clamp(90px,14.2vw,250px)/.86 "Big Shoulders Display";text-transform:uppercase;letter-spacing:-.005em;z-index:3}
+h1 span{display:block}
+h1 .t{color:var(--teal)}
+.part{position:absolute;right:-4vw;bottom:-6vh;width:52vw;max-width:880px;z-index:2;
+  -webkit-mask-image:radial-gradient(75% 75% at 55% 50%,#000 55%,transparent 80%);mask-image:radial-gradient(75% 75% at 55% 50%,#000 55%,transparent 80%)}
+.part img{width:100%;display:block;filter:contrast(1.08)}
+.brush{position:absolute;left:30px;bottom:150px;z-index:4;background:var(--teal);color:var(--abyss);font:900 clamp(26px,2.8vw,46px)/1 "Big Shoulders Display";text-transform:uppercase;letter-spacing:.03em;padding:16px 64px 16px 30px;
+  clip-path:polygon(2% 8%,9% 0,40% 6%,72% 1%,99% 7%,96% 30%,100% 58%,97% 96%,64% 100%,30% 93%,4% 100%,0 70%,3% 42%,0 20%)}
+.blurb{position:absolute;left:40px;bottom:52px;z-index:4;max-width:520px;font-size:19px;color:#d5d9d8}
+.stamp{position:absolute;right:46px;top:200px;width:150px;height:150px;border:3px solid var(--surf);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--surf);font:900 22px/1 "Big Shoulders Display";text-transform:uppercase;transform:rotate(-12deg);z-index:4}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="marquee"><span>Custom design ✦ 3D printing ✦ Replacement parts ✦ Brackets &amp; mounts ✦ Adapters ✦ Prototypes ✦ Made in Michigan ✦</span><span>Custom design ✦ 3D printing ✦ Replacement parts ✦ Brackets &amp; mounts ✦ Adapters ✦ Prototypes ✦ Made in Michigan ✦</span></div>
+  <nav>
+    <img src="../../assets/brand/lockup.png" alt="Seawolf Cove">
+    <ul><li><a href="#">How it works</a></li><li><a href="#">Shop</a></li><li><a href="#">Story</a></li><li><a class="cta" href="#">Get a quote</a></li></ul>
+  </nav>
+  <h1><span>Custom work.</span><span class="t">Your idea.</span><span class="t">Made real.</span></h1>
+  <div class="part"><img src="part.jpg" alt=""></div>
+  <div class="stamp">Built<br>for you.<br>Made<br>to last.</div>
+  <div class="brush">Custom design + 3D printing</div>
+  <p class="blurb">Have an idea but need help designing it? I'll design and 3D print a part built around what you need.</p>
+</section>
+</body>
+</html>
