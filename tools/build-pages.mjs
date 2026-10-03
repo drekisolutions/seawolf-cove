@@ -331,6 +331,21 @@ await writeFile(path.join(root, "shop.html"), shopHtml);
 for (const p of data.products) await writeFile(path.join(root, "product", `${p.slug}.html`), productPage(p));
 for (const [file, html] of pages) await writeFile(path.join(root, file), html);
 
+/* Etsy reviews, verbatim from data/products.json, one at a time in the
+   Pack & ship act. Cue windows are spread evenly; only the last one holds. */
+function reviewsHtml() {
+  const rs = data.reviews.filter((r) => r.stars >= 4);
+  const n = rs.length, step = 0.96 / n;
+  const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  return rs.map((r, i) => {
+    const p = data.products.find((x) => x.slug === r.product);
+    const from = i === 0 ? 0 : +(i * step - 0.04).toFixed(2);
+    const to = i === n - 1 ? 0.96 : +((i + 1) * step).toFixed(2);
+    const cue = i === 0 ? `0 ${to} 0 0.25` : i === n - 1 ? `${from} ${to} 0.2 0.04` : `${from} ${to} 0.2 0.25`;
+    return `<blockquote class="ship__q" data-sc-cue="${cue}"><p>${esc(r.text.trim().replace(/([^.!?])$/, "$1."))}</p><footer class="data">${esc(r.name)} · <a href="product/${p.slug}.html">${esc(p.name)}</a> · ${"★".repeat(r.stars)}<span class="sr-only"> ${r.stars} out of 5 stars</span> · ${fmt(r.date)}</footer></blockquote>`;
+  }).join("\n        ");
+}
+
 /* home: src/index.html with partials */
 const src = await readFile(path.join(root, "src/index.html"), "utf8");
 const home = src
@@ -341,6 +356,7 @@ const home = src
   .replace(/<!--@CARD:([a-z-]+)-->/g, (_, slug) => card(data.products.find((p) => p.slug === slug), 0, "", true))
   .replace("<!--@QUOTE-->", quoteForm("", "home"))
   .replace("<footer-slot></footer-slot>", foot(""))
+  .replace("<!--@REVIEWS-->", reviewsHtml())
   .replace(/<!--@PRICE:([a-z-]+)-->/g, (_, slug) => fromLabel(data.products.find((p) => p.slug === slug)))
   .replace(/<!--@BTN:([^|]+)\|([^|]+)\|([^>]*)-->/g, (_, label, href, cls) => btn(label, href, cls));
 await writeFile(path.join(root, "index.html"), home);
