@@ -1,0 +1,371 @@
+{
+  "_source": "Etsy shop SeaWolfCove, pulled 2026-10-03. Prices in USD cents. Variant prices marked inferred were derived from Etsy's published ranges and must be confirmed by the owner.",
+  "shop": {
+    "name": "Seawolf Cove",
+    "owner": "Brea",
+    "town": "Adrian, Michigan",
+    "etsy": "https://www.etsy.com/shop/SeaWolfCove",
+    "tagline": "Creativity runs deep."
+  },
+  "categories": [
+    { "id": "organization", "name": "Organization", "line": "A place for the small things." },
+    { "id": "utility", "name": "Utility", "line": "Fixes for the everyday knock, drip and tangle." },
+    { "id": "accessibility", "name": "Accessibility", "line": "Easier on the hands." },
+    { "id": "custom", "name": "Custom", "line": "Your idea, printed here." }
+  ],
+  "products": [
+    {
+      "slug": "storage-jars",
+      "id": 4514841363,
+      "category": "organization",
+      "name": "Screw Lid Storage Jar",
+      "fixes": "Batteries, pens, cables and small tools, kept in one textured jar with a lid that actually screws shut.",
+      "etsy": "https://www.etsy.com/listing/4514841363",
+      "material": "PLA",
+      "specs": ["Threaded screw lid", "Three sizes, large about 6 in tall", "Matte finish, ribbed body"],
+      "description": [
+        "Keep small items organized with these modern screw-top storage containers. A textured design and secure threaded lid make them right for everyday essentials at home, at work, or while traveling.",
+        "Good for batteries, pens and markers, charging cables, craft supplies, small tools, travel accessories, desk organization and household storage.",
+        "Choose a single size or save with the complete set of three."
+      ],
+      "notes": ["Extra items shown in photos are not included.", "Minor layer lines may be visible. They are a normal part of 3D printing."],
+      "options": [
+        { "key": "size", "label": "Size", "values": [
+          { "value": "Small", "price": 499 },
+          { "value": "Medium", "price": 899 },
+          { "value": "Large", "price": 1399 },
+          { "value": "Set of three", "price": 2499 }
+        ]},
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Black" }, { "value": "Matte Olive Green" }, { "value": "Matte Grey" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["fb555a/8086594690_acnc", "4d75d0/8134502237_gcwq", "8a9d5d/8134502131_8lq1", "d08ed0/8086594526_3dfq", "24c971/8086594532_pgxl", "e27f65/8134502129_d9gv"],
+      "alts": ["Three ribbed storage jars in olive green, grey and black with patterned lids", "Jars holding a spray can, two pens and a battery", "The three jar sizes side by side", "Green jar holding a stack of coasters", "Set of three jars with lids", "Jars next to a tape measure showing the large one at about six inches"]
+    },
+    {
+      "slug": "cable-organizer",
+      "id": 4513859093,
+      "category": "organization",
+      "name": "5 Slot Cable Organizer",
+      "fixes": "Charging cables that stop sliding behind the nightstand.",
+      "etsy": "https://www.etsy.com/listing/4513859093",
+      "material": "PLA",
+      "specs": ["Five cable slots", "Adhesive backing area", "Desk, nightstand or bench"],
+      "description": [
+        "Keep charging cables neat and within reach with this 5 slot cable organizer. Mount it to desks, nightstands, workbenches or entertainment centers using the adhesive backing area.",
+        "Designed to stop cords slipping behind furniture while keeping your workspace organized."
+      ],
+      "notes": ["Minor layer lines may be visible. They are a normal part of 3D printing."],
+      "credit": "Remixed by Seawolf Cove.",
+      "options": [
+        { "key": "bundle", "label": "Bundle", "values": [
+          { "value": "Single", "price": 500 },
+          { "value": "2 pack", "price": 800 },
+          { "value": "3 pack", "price": 1100 },
+          { "value": "5 pack", "price": 1700 }
+        ]},
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Black" }, { "value": "Matte Grey" }, { "value": "Matte Olive Green" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["03b431/8079542042_j8db", "9a897a/8127460895_mrz9", "bac21c/8079542054_t7rf", "4ebbf3/8127460889_1w2a"],
+      "alts": ["Black five slot cable organizer with a layered print texture", "Organizer seen from the front showing the slot openings", "Organizer from above with its ribbed surface", "Organizer seen from the back"]
+    },
+    {
+      "slug": "battery-crate",
+      "id": 4512410977,
+      "category": "organization",
+      "name": "Battery Crate",
+      "fixes": "AA or AAA batteries, upright and easy to count, in a crate that stacks.",
+      "etsy": "https://www.etsy.com/listing/4512410977",
+      "material": "PLA",
+      "specs": ["Holds AA or AAA", "Optional stackable base", "Drawer, shelf, bench or RV"],
+      "description": [
+        "Keep your batteries organized and easy to find with this stackable battery storage crate. Built for AA or AAA batteries, with an optional stackable base for growing your storage upward.",
+        "Lightweight and durable. Right for drawers, shelves, workbenches and offices."
+      ],
+      "notes": ["Batteries shown in photos are not included.", "Minor layer lines may be visible. They are a normal part of 3D printing."],
+      "credit": "Designed by Jarda K 66, printables.com/model/149774",
+      "creditUrl": "https://www.printables.com/model/149774-beer-crate-battery-holder-aa-aaa-boxes",
+      "options": [
+        { "key": "battery", "label": "Battery size", "values": [ { "value": "AA" }, { "value": "AAA" } ] },
+        { "key": "stackable", "label": "Stackable base", "values": [
+          { "value": "No", "price": 500 },
+          { "value": "Yes", "price": 650 }
+        ]},
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Black" }, { "value": "Matte Grey" }, { "value": "Matte Olive Green" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["0c4231/8126706621_suva", "26b30a/8126540379_qk4z", "d0f769/8126540361_kvqw", "61054e/8078619976_ao9y", "d10aca/8126540383_27re", "a9328d/8126540373_py9q"],
+      "alts": ["Two stacked black battery crates holding AA batteries", "Battery crate grid with a few AA batteries", "Crate holding five AA batteries", "Crate holding AAA batteries", "Crate filled with AA batteries", "Empty crate showing its open lattice frame"]
+    },
+    {
+      "slug": "mason-lid-organizer",
+      "id": 4582708778,
+      "category": "organization",
+      "name": "Mason Jar Lid Organizer",
+      "fixes": "Canning lids and rings, upright and ready, instead of loose in a drawer.",
+      "etsy": "https://www.etsy.com/listing/4582708778",
+      "material": "PLA",
+      "specs": ["Holds about 10 to 12 lids and rings", "Regular or wide mouth"],
+      "description": [
+        "Keep your canning lids and rings organized and easy to grab. This organizer holds about 10 to 12 mason jar lids and rings, so the kitchen, pantry or canning shelf stays neat.",
+        "Regular Mouth fits standard lids and rings. Wide Mouth fits wide mouth lids and rings."
+      ],
+      "notes": ["Lids and rings are not included."],
+      "options": [
+        { "key": "size", "label": "Size", "values": [ { "value": "Regular Mouth", "price": 800 }, { "value": "Wide Mouth", "price": 800 } ] }
+      ],
+      "freeShipping": false,
+      "images": ["ea547e/8578920924_2xdw", "63049a/8633868681_nsum", "bf75c3/8586026706_f158", "419c21/8586027478_a2rz"],
+      "alts": ["Black organizer holding a stack of gold mason jar lids", "Two organizers fresh off the print bed", "Two organizers in the printer, whale tail emblem on the base", "Organizers inside the printer showing their curved walls"]
+    },
+    {
+      "slug": "headphone-holder",
+      "id": 4513734411,
+      "category": "utility",
+      "name": "Under Desk Headphone Holder",
+      "fixes": "A headset off the desk and in reach, clamped on with no drilling.",
+      "etsy": "https://www.etsy.com/listing/4513734411",
+      "material": "PLA",
+      "specs": ["No drill clamp", "Built in cable slots", "Fits most desks"],
+      "description": [
+        "Keep your desk clear and your headset within reach. This clamp-on holder mounts under the desk with no screws, tape or drilling, and has built in cable organization.",
+        "Holds gaming and office headsets."
+      ],
+      "notes": ["Headphones and accessories shown are not included.", "Minor layer lines may be visible."],
+      "credit": "Designed by danielbeaver, makerworld.com/en/models/27711",
+      "creditUrl": "https://makerworld.com/en/models/27711-desk-mount-headphone-holder-mount-clamp",
+      "options": [
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Black", "price": 1000 }, { "value": "Matte Grey", "price": 1000 }, { "value": "Matte Olive Green", "price": 1000 } ] }
+      ],
+      "freeShipping": false,
+      "images": ["7c2cc6/8126699073_gimj", "58bf36/8126635915_2nw7", "4e5420/8078715966_flbb", "d2f318/8126635911_ly21"],
+      "alts": ["Headphones hanging from the holder clamped under a desk", "Black clamp with tightening knob and cable slots", "Clamp seen from the side", "Clamp with its hook and three cable openings"]
+    },
+    {
+      "slug": "can-lid-cover",
+      "id": 4508075858,
+      "category": "utility",
+      "name": "Can Lid Cover",
+      "fixes": "A snap-on slider that keeps bugs and dust out of an open can.",
+      "etsy": "https://www.etsy.com/listing/4508075858",
+      "material": "PLA",
+      "specs": ["Fits most standard and slim cans", "Slide open, slide shut", "13 colors"],
+      "description": [
+        "Keep your drinks cleaner wherever you go. This reusable snap-on cover fits most standard soda cans and slim energy drink cans, reduces spills and keeps bugs, dust and debris out.",
+        "Made for camping and RV trips, cookouts and bonfires, beach days, concerts, desks and gaming setups."
+      ],
+      "notes": ["Do not expose PLA to high heat or put it in a dishwasher.", "Cans and drinks shown are not included."],
+      "options": [
+        { "key": "bundle", "label": "Bundle", "values": [
+          { "value": "Single", "price": 400 },
+          { "value": "4 pack", "price": 1200 },
+          { "value": "8 pack", "price": 2500 },
+          { "value": "12 pack", "price": 4000 }
+        ]},
+        { "key": "color", "label": "Color", "values": [
+          { "value": "Yellow" }, { "value": "Blue" }, { "value": "Black" }, { "value": "Burnt Titanium" }, { "value": "Orange" }, { "value": "Red" }, { "value": "Matte Grey" }, { "value": "White" }, { "value": "Matte Olive Green" }, { "value": "Matte Purple" }, { "value": "Silk Purple" }, { "value": "Silk Blue" }, { "value": "Silk Dark Green" }
+        ]}
+      ],
+      "note": "For mixed colors in a bundle, add a note at checkout.",
+      "freeShipping": false,
+      "images": ["ed4e0d/8042221224_lwn5", "1e308d/8042223146_t0s6", "56f131/8042219612_cdki", "482cd0/8042241716_dd7k", "715927/8042241714_sixp"],
+      "alts": ["Black textured cover snapped onto a silver can", "Cover on a white can cooler with a blue slider", "Cover on a silver can from the side", "Red cover piece showing its pegs", "Teal cover piece with cross hatch texture"]
+    },
+    {
+      "slug": "bed-frame-bumper",
+      "id": 4586059294,
+      "category": "utility",
+      "name": "Magnetic Bed Frame Bumper",
+      "fixes": "The headboard knock against the wall, cushioned by a magnet and soft TPU.",
+      "etsy": "https://www.etsy.com/listing/4586059294",
+      "material": "TPU with neodymium magnet",
+      "specs": ["38 x 38 mm contact footprint", "No drilling, screws or adhesive", "For metal bed frames"],
+      "description": [
+        "Is your bed constantly bumping against the wall? The Seawolf Cove magnetic BedGuard cushions contact between a metal bed frame and the wall, helping reduce impact, noise and repeated wall contact.",
+        "Strong magnetic attachment, flexible impact resistant TPU, removable with no tools. Designed and printed by Seawolf Cove.",
+        "Measure the gap between your bed frame and the wall, then choose the matching size. Place the magnetic side on the metal frame where it meets the wall."
+      ],
+      "notes": ["For metal bed frames only. A cushioning bumper, not structural support.", "Neodymium magnets can pinch and are hazardous if swallowed. Keep away from small children and pets.", "Inspect periodically for wear."],
+      "options": [
+        { "key": "gap", "label": "Wall gap", "values": [ { "value": "1/2 in" }, { "value": "5/8 in" }, { "value": "3/4 in" }, { "value": "1 in" }, { "value": "1 1/4 in" }, { "value": "Custom" } ] },
+        { "key": "pack", "label": "Pack of", "values": [ { "value": "2" }, { "value": "4" } ] }
+      ],
+      "priceMatrix": {
+        "_inferred": true,
+        "1/2 in|2": 1299, "1/2 in|4": 2199,
+        "5/8 in|2": 1299, "5/8 in|4": 2199,
+        "3/4 in|2": 1299, "3/4 in|4": 2199,
+        "1 in|2": 1399, "1 in|4": 2299,
+        "1 1/4 in|2": 1499, "1 1/4 in|4": 2399,
+        "Custom|2": 1699, "Custom|4": 2799
+      },
+      "freeShipping": false,
+      "images": ["3c602c/8652334133_c3wt", "6c11b0/8604495708_d4w2", "68e934/8652337885_t2re", "486cc9/8652337689_o1ar"],
+      "alts": ["Black square bumper with cross hatch texture", "Bumper spacing a white metal frame from a green wall", "Two bumpers showing the silver and bronze magnet inserts", "3D model of the bumper with the Seawolf Cove whale tail"]
+    },
+    {
+      "slug": "tape-holder",
+      "id": 4529561880,
+      "category": "utility",
+      "name": "Painter's Tape Holder",
+      "fixes": "One roll of tape and the marker that always goes missing, on the wall where you work.",
+      "etsy": "https://www.etsy.com/listing/4529561880",
+      "material": "PLA",
+      "specs": ["Holds one 1.5 in roll", "Built in marker holder", "Command Strip or screw mount"],
+      "description": [
+        "Keep your most used tools within reach. This wall mounted organizer holds one roll of 1.5 inch painter's or masking tape and has a holder for your marker.",
+        "Made for garages, workshops, craft rooms, paint stations and DIY spaces. Printed to order and inspected before it ships."
+      ],
+      "notes": ["Tape, marker, screws and Command Strips are not included."],
+      "options": [
+        { "key": "mount", "label": "Attachment", "values": [ { "value": "Command Strip", "price": 1400 }, { "value": "Wall Mount", "price": 1400 } ] },
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Black" }, { "value": "Matte Gray" }, { "value": "Matte Olive Green" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["17760d/8189865014_9mpv", "9d61a6/8189865018_41rw", "bb1575/8237787995_l9yr"],
+      "alts": ["Wall mounted painter's tape holder with a marker", "Tape holder from another angle", "Tape holder in use on a workshop wall"]
+    },
+    {
+      "slug": "pet-piano-riser",
+      "id": 4578737331,
+      "category": "utility",
+      "name": "Pet Piano Riser",
+      "fixes": "One extra inch for the pet piano, and a bowl that stays put underneath.",
+      "etsy": "https://www.etsy.com/listing/4578737331",
+      "material": "PLA",
+      "specs": ["Raises the piano about 1 in", "Holds a 6.5 in bowl", "Four piece design"],
+      "description": [
+        "Give your pet piano a little extra height. This riser lifts a pet piano about one inch and includes a built in bowl holder that keeps your pet's bowl neatly in place underneath.",
+        "Made to order. Processing takes 3 to 5 business days."
+      ],
+      "notes": ["Bowl and piano are not included. The bowl is only slightly raised by the holder."],
+      "options": [],
+      "basePrice": 5000,
+      "freeShipping": true,
+      "images": ["a1972c/8549249764_9gw4", "99d157/8549249734_4fee"],
+      "alts": ["Black four section riser tray with the whale tail emblem", "A pet piano set up on the riser"]
+    },
+    {
+      "slug": "pill-popper",
+      "id": 4518646123,
+      "category": "accessibility",
+      "name": "Pill Popper",
+      "fixes": "Stubborn blister packs, opened with leverage instead of a sore thumb.",
+      "etsy": "https://www.etsy.com/listing/4518646123",
+      "material": "PLA",
+      "specs": ["About 4.5 in long", "Small or large pills", "Four colors"],
+      "description": [
+        "Make stubborn blister packs easier to open. This simple, ergonomic popper gives extra leverage, so tablets push through the foil with less finger and thumb strain.",
+        "It can be especially helpful for people with arthritis, reduced grip strength or limited hand mobility.",
+        "Position the blister pack in the tool, line the pill up with the opening, and press."
+      ],
+      "notes": ["Blister packs and medication in photos are for demonstration only.", "Colors may vary slightly between filament batches."],
+      "options": [
+        { "key": "size", "label": "Size", "values": [
+          { "value": "Small pills", "price": 599 },
+          { "value": "Large pills", "price": 799 },
+          { "value": "Bundle, both sizes", "price": 1199 }
+        ]},
+        { "key": "color", "label": "Color", "values": [ { "value": "Matte Grey" }, { "value": "Black" }, { "value": "Red" }, { "value": "White" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["aa1b75/8113438200_dld2", "57f253/8161345483_kqzp", "1c105d/8113438202_gvp7", "378dfd/8161345513_ngnw", "3658af/8161345515_23m8", "74c409/8113438220_78ei", "279c0b/8113438204_o5uj"],
+      "alts": ["Red and grey pill poppers", "Red pill popper pressing a tablet out of a blister pack", "Black pill popper releasing three tablets", "Pill poppers in grey, black, red and white", "Grey popper next to a tape measure at about four and a half inches", "Popper height next to a tape measure", "Grey and black poppers standing upright"]
+    },
+    {
+      "slug": "key-turner",
+      "id": 4517582454,
+      "category": "accessibility",
+      "name": "EasyKey Key Turner",
+      "fixes": "A bigger grip for turning keys, with a retractable reel so it stays handy.",
+      "etsy": "https://www.etsy.com/listing/4517582454",
+      "material": "PLA and metal",
+      "specs": ["Removable friction fit", "Retractable badge reel included", "Moves between keys"],
+      "description": [
+        "Struggling to turn keys because of arthritis, weak grip or limited hand mobility? The EasyKey gives extra leverage and control, and the included retractable badge reel keeps your key within reach.",
+        "The EasyKey is designed to be removable. It uses a friction fit so one handle can move between several keys. It is not designed to lock permanently onto one key."
+      ],
+      "notes": ["Key not included.", "Colors may vary slightly between filament batches."],
+      "credit": "Remixed by Seawolf Cove. Original design by Monosticule, makerworld.com/en/models/1677906",
+      "creditUrl": "https://makerworld.com/en/models/1677906-arthritis-friendly-easykeys",
+      "options": [
+        { "key": "turner", "label": "EasyKey color", "values": [ { "value": "Blue", "price": 999 }, { "value": "Grey", "price": 999 }, { "value": "Black", "price": 999 }, { "value": "Red", "price": 999 }, { "value": "White", "price": 999 } ] },
+        { "key": "reel", "label": "Reel color", "values": [ { "value": "Black" }, { "value": "Clear" }, { "value": "Red" }, { "value": "Teal" }, { "value": "Purple" }, { "value": "Blue" }, { "value": "Yellow" }, { "value": "Green" }, { "value": "Dark Pink" }, { "value": "Light Pink" } ] }
+      ],
+      "freeShipping": false,
+      "images": ["c5aa6d/8153760079_tly4", "464e29/8153786573_hjiu", "e2d5ed/8153788915_3ca0", "5e7549/8105880856_h28o"],
+      "alts": ["Grey EasyKey on a retractable badge reel", "EasyKey on a keychain at a door lock", "EasyKey handles in red, dark grey, white and black", "Ten reel colors to choose from"]
+    },
+    {
+      "slug": "custom-design",
+      "id": 4541769001,
+      "category": "custom",
+      "name": "Custom Design and Print",
+      "fixes": "You have an idea, a sketch or a measurement. We design it and print it.",
+      "etsy": "https://www.etsy.com/listing/4541769001",
+      "material": "PLA or PETG",
+      "specs": ["Custom CAD design", "PLA or PETG", "Quoted before production"],
+      "description": [
+        "Have an idea but don't know how to design it? We'll work with you to design and print a custom part built for your needs, from a sketch, measurements, photos, or just an idea.",
+        "Good for brackets and mounts, replacement parts, organizers, adapters, prototypes, workshop accessories and one of a kind projects.",
+        "Send your idea. We review it and talk through the best solution. Once you approve, we design, print, inspect and ship."
+      ],
+      "notes": ["The $10 starts your project. Final pricing depends on size, material, print time and complexity, and any extra charge is agreed with you before production."],
+      "options": [],
+      "basePrice": 1000,
+      "custom": true,
+      "freeShipping": true,
+      "images": ["e6730e/8281564310_izhu", "5f8d58/8281451340_plxa", "dee0ab/8329371295_3pkn", "1173d8/8281451414_dx1e"],
+      "alts": ["From sketch to 3D model to finished bracket", "The printer at work on a purple wolf", "Green cactus holder on a tan tray", "Wall brackets in black and green"]
+    },
+    {
+      "slug": "print-my-stl",
+      "id": 4541764045,
+      "category": "custom",
+      "name": "Print My STL File",
+      "fixes": "Already have the file? We print it in PLA or PETG and ship it.",
+      "etsy": "https://www.etsy.com/listing/4541764045",
+      "material": "PLA or PETG",
+      "specs": ["Your STL, checked before printing", "PLA or PETG", "Quoted before production"],
+      "description": [
+        "Already have an STL file? We'll print it with precision in PLA or PETG, whether it's a prototype, replacement part, organizer, bracket, cosplay prop or custom project.",
+        "After you order, send your STL file. We check it is ready to print, then print, inspect and ship."
+      ],
+      "notes": ["The $10 starts your print. Final pricing depends on size, material, print time and complexity, and any extra charge is agreed with you before production."],
+      "options": [],
+      "basePrice": 1000,
+      "custom": true,
+      "freeShipping": true,
+      "images": ["92cad7/8329453325_gb9j", "44c0c8/8281451390_4sva", "30448e/8281451424_k1su"],
+      "alts": ["Print My STL File: a model on screen and the printed bracket", "Black desk clamp printed from a file", "Four clips in grey, black, red and white"]
+    },
+    {
+      "slug": "replacement-parts",
+      "id": 4541770122,
+      "category": "custom",
+      "name": "Replacement Parts",
+      "fixes": "Broken, discontinued or impossible to find. Send photos and we rebuild it.",
+      "etsy": "https://www.etsy.com/listing/4541770122",
+      "material": "PLA or PETG",
+      "specs": ["From photos and measurements", "PLA or PETG", "Quoted before production"],
+      "description": [
+        "Can't find the replacement part you need? Whether your plastic part is broken, discontinued or impossible to find, we can design and print a replacement to get it working again.",
+        "Appliance parts, tool components, brackets and mounts, clips and latches, knobs and handles.",
+        "Send photos of the broken part and measurements if you have them. We review it and quote. Once you approve, we design, print and ship."
+      ],
+      "notes": ["The $10 starts your project. Final pricing depends on size, material, print time and complexity, and any extra charge is agreed with you before production."],
+      "options": [],
+      "basePrice": 1000,
+      "custom": true,
+      "freeShipping": true,
+      "images": ["6219fd/8281519124_jvf9", "cb80c4/8329371313_ap88", "8cb109/8281451408_kzif"],
+      "alts": ["A broken part and its printed replacement", "Can cooler with a printed black lid and blue insert", "Black battery crate with batteries"]
+    }
+  ],
+  "reviews": [
+    { "name": "Siobhan", "date": "2026-09-11", "stars": 5, "product": "tape-holder", "text": "Item was exactly as described and shipped quickly! I haven't put it on the wall yet but it will work perfectly for what I need.", "reply": "Thank you!" },
+    { "name": "Etsy buyer", "date": "2026-06-21", "stars": 5, "product": "can-lid-cover", "text": "Easy to attach and remove. Fits snug and doesn't interfere with drinking. Love the slide design for easy opening and closing. The colors are great as well, got 2 different colors to distinguish who's is who's. Will make a great addition to my summer concerts and outings", "reply": "Thank you. So happy you are enjoying them!" },
+    { "name": "Etsy buyer", "date": "2026-06-21", "stars": 5, "product": "can-lid-cover", "text": "Item was exactly what I was hoping and wanted. Easy to attach and remove. Fits snug, and placement doesn't interfere with drinking from pop can. Will work great for our summer concerts and gatherings" }
+  ]
+}

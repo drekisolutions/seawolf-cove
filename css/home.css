@@ -1,0 +1,235 @@
+/* Home: the descent. Each act is one depth zone. --sc-p (0..1) is published
+   by the engine on every act; the bespoke choreography below reads it. */
+
+
+/* ============================================================ 1 HERO ===== */
+.hero__stage { background: var(--dawn); }
+.hero__plane { position: absolute; left: 0; width: 100%; max-width: none; pointer-events: none; will-change: transform; }
+/* far: the sky barely moves. mid: hills a little more. focal: the jars rise.
+   near: the lake rises fastest and swallows the scene, which is the dive. */
+.hero__sky { inset: -4vh 0 auto 0; height: 108vh; }
+.hero__sky img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; max-width: none; }
+.hero__sky { transform: translate3d(calc(var(--hx, 0) * -6px), calc(var(--sc-p, 0) * -5vh + var(--hy, 0) * -4px), 0); }
+.hero__hills {
+  /* natural aspect, never cropped: the ridge's own soft alpha meets the sky, and
+     its flat base sits exactly on the horizon line of the sky plate (~58vh) */
+  top: auto; bottom: 41.5vh; height: auto;
+  /* far shore only on the right half, so the headline sits on clean sky */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 50%, #000 72%);
+          mask-image: linear-gradient(90deg, transparent 0, transparent 50%, #000 72%);
+  transform: translate3d(calc(var(--hx, 0) * -12px), calc(var(--sc-p, 0) * -12vh + var(--hy, 0) * -6px), 0);
+}
+.hero__mist {
+  top: 53vh; height: 9vh;
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--dawn) 55%, transparent) 55%, transparent);
+  filter: blur(6px);
+  transform: translate3d(calc(var(--hx, 0) * -16px), calc(var(--sc-p, 0) * -18vh), 0);
+}
+.hero__jars {
+  left: auto; right: 7vw; top: 30vh; width: min(46vh, 40vw); height: auto;
+  filter: drop-shadow(0 24px 30px rgb(18 16 20 / .45));
+  transform: translate3d(calc(var(--hx, 0) * -26px), calc(var(--sc-p, 0) * -26vh + var(--hy, 0) * -10px), 0);
+}
+/* The lake: the top is the waterline, the body fades to the next ground. It is
+   the strongest plane and it is the one that overtakes everything. */
+.hero__lake {
+  top: 72vh; height: 190vh; pointer-events: auto;
+  background:
+    linear-gradient(180deg, transparent 0, transparent 2vh, color-mix(in oklab, #3A3E58 30%, transparent) 10vh, #4A4562 40vh, var(--dusk) 70vh, var(--dusk) 100%),
+    url("../assets/gen/water.webp") center top / 140vw auto no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 2.4vh);
+          mask-image: linear-gradient(180deg, transparent 0, #000 2.4vh);
+  transform: translate3d(calc(var(--hx, 0) * -34px), calc(var(--sc-p, 0) * -76vh), 0);
+}
+.hero__lake canvas { position: absolute; inset: 0 0 auto 0; width: 100%; height: 40vh; mix-blend-mode: screen; filter: blur(1.5px); }
+.hero__lake::before { /* the waterline glint */
+  content: ""; position: absolute; inset: 2vh 0 auto 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--dawn) 25%, var(--coral) 72%, transparent);
+  opacity: .8; filter: blur(.5px);
+}
+
+.hero__copy {
+  position: absolute; z-index: 20; left: var(--sc-gutter); top: calc(var(--nav-h) + 6vh);
+  width: min(40rem, 52vw); color: var(--abyss);
+}
+.hero__title {
+  font-family: var(--sc-font-display); font-weight: 400; margin: 0;
+  font-size: clamp(3.2rem, 1.6rem + 4.6vw, 6.4rem); line-height: .9; text-wrap: balance;
+}
+.hero__sub { font-size: var(--sc-t-lg); line-height: 1.45; max-width: 34ch; margin: 1.2rem 0 0; color: #2A2430; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+.hero .btn { --fill: var(--ember); --on-fill: var(--foam); }
+.hero .btn--ghost { --fill: var(--abyss); --on-fill: var(--foam); color: var(--abyss); border-color: var(--abyss); }
+.hero__beat {
+  position: absolute; z-index: 20; left: 50%; bottom: 18vh; translate: -50% 0; margin: 0; width: min(90vw, 40rem);
+  text-align: center; color: var(--foam);
+  font-family: var(--sc-font-display); font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.8rem); line-height: 1;
+}
+
+@media (max-width: 860px) {
+  .hero__copy { width: auto; right: var(--sc-gutter); top: calc(var(--nav-h) + 3vh); }
+  .hero__title { font-size: clamp(2.6rem, 9.5vw, 3.6rem); }
+  .hero__sub { font-size: 1.05rem; }
+  .hero__ctas .btn { min-height: 48px; padding: 0 1.2rem; }
+  .hero__hills { bottom: 38vh; width: 240vw; left: -100vw; }
+  .hero__mist { top: 62vh; }
+  .hero__jars { right: 50%; translate: 50% 0; top: 50vh; width: min(62vw, 34vh); }
+  .hero__lake { top: 80vh; }
+}
+
+/* ======================================================= 2 STATEMENT ===== */
+.statement__stage {
+  background: var(--dusk); /* same colour as the lake floor above: the dive lands here */
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: 4vw;
+  padding: calc(var(--nav-h) + 2rem) var(--sc-gutter) 3rem;
+}
+.statement__copy { display: grid; gap: 1.6rem; }
+.statement__copy .sc-lede { color: var(--foam); max-width: 40ch; }
+.drawing { margin: 0; justify-self: center; width: min(100%, 30rem); }
+.drawing svg { width: 100%; height: auto; overflow: visible; }
+.draw path { fill: none; stroke: var(--foam); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+.draw--a path { stroke-dashoffset: clamp(0, calc(1 - var(--sc-p, 0) * 2.6), 1); }
+.draw--b path { stroke: var(--dawn); stroke-width: 1.2; stroke-dashoffset: clamp(0, calc(1.7 - var(--sc-p, 0) * 2.6), 1); }
+.draw--c path { stroke: var(--coral); stroke-width: 1.4; stroke-dashoffset: clamp(0, calc(2.3 - var(--sc-p, 0) * 3), 1); }
+.draw-label text {
+  fill: var(--dawn); font: 500 15px var(--sc-font-mono); letter-spacing: .06em; text-transform: uppercase;
+  opacity: clamp(0, calc(var(--sc-p, 0) * 4 - 2.4), 1);
+}
+@media (max-width: 860px) {
+  .statement__stage { grid-template-columns: 1fr; align-content: center; gap: 2rem; }
+  .drawing { width: min(70vw, 16rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw path { stroke-dashoffset: 0 !important; }
+  .draw-label text { opacity: 1; }
+}
+
+/* ======================================================= 3 SHALLOWS ====== */
+.shallows__stage { display: flex; align-items: center; padding-top: var(--nav-h-tight); }
+.rail { gap: clamp(1.2rem, 2.5vw, 2.5rem); padding-inline: var(--sc-gutter); align-items: center; }
+.rail > * { flex: none; }
+.rail__lead { width: min(30rem, 80vw); display: grid; gap: 1rem; }
+.rail__lead .sc-body, .rail__end .sc-lede { color: var(--foam); }
+.rail .card { width: clamp(17rem, 26vw, 23rem); }
+.rail .card__frame { aspect-ratio: 1; }
+.rail .card p { color: #E2D9DC; }
+.rail__end { width: min(22rem, 76vw); display: grid; gap: 1.4rem; justify-items: start; }
+@media (prefers-reduced-motion: no-preference) {
+  .rail .card { opacity: clamp(.55, calc(var(--sc-p, 0) * 3.4 + .6 - var(--i, 0) * .45), 1); }
+}
+
+/* ========================================================== 4 REEF ======= */
+.reef__head { max-width: 46rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.reef__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2.6rem 1.6rem; }
+.reef__grid .card:nth-child(1) { grid-column: span 3; }
+.reef__grid .card:nth-child(2) { grid-column: span 3; margin-top: 5rem; }
+.reef__grid .card:nth-child(n+3) { grid-column: span 2; }
+.reef__grid .card:nth-child(4) { margin-top: 3rem; }
+.reef__grid .card:nth-child(1) .card__frame, .reef__grid .card:nth-child(2) .card__frame { aspect-ratio: 5 / 4; }
+.reef .card p { color: #E2D9DC; }
+@media (max-width: 860px) {
+  .reef__grid { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+  .reef__grid .card:nth-child(n) { grid-column: span 1; margin-top: 0; }
+  .reef__grid .card:nth-child(1) { grid-column: span 2; }
+}
+
+/* ========================================================= 5 LAYERS ====== */
+.layers__scrim {
+  background: radial-gradient(70% 90% at 10% 100%, rgb(18 16 20 / .88), rgb(18 16 20 / .55) 45%, transparent 75%);
+}
+/* a print head re-traces the layer lines over the moving clip */
+.layers__trace {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(60% 70% at 66% 50%, #000 40%, transparent 78%);
+          mask-image: radial-gradient(60% 70% at 66% 50%, #000 40%, transparent 78%);
+}
+/* desktop loupe: magnifies the live frame under the cursor */
+.layers__loupe {
+  position: absolute; z-index: 15; left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; scale: .6;
+  box-shadow: 0 0 0 2px var(--dawn), 0 0 0 7px rgb(18 16 20 / .55), 0 24px 50px -10px rgb(0 0 0 / .8);
+  transition: opacity 220ms var(--ease), scale 320ms var(--ease);
+  will-change: transform;
+}
+.layers__loupe.is-on { opacity: 1; scale: 1; }
+.layers__loupe canvas { width: 100%; height: 100%; display: block; }
+.layers__loupe::after { /* glass highlight */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(60% 40% at 30% 20%, rgb(255 255 255 / .18), transparent 60%);
+}
+.cursor[data-state="loupe"] .cursor__ring { opacity: 0; }
+.cursor[data-state="loupe"] .cursor__dot { background: var(--dawn); }
+@media (prefers-reduced-motion: reduce) { .layers__trace, .layers__loupe { display: none; } }
+.layers__copy { left: var(--sc-gutter); bottom: clamp(3rem, 12vh, 8rem); max-width: min(40rem, 80vw); }
+.layers__copy .sc-display--xl { font-size: clamp(4rem, 2rem + 7vw, 9rem); }
+.layers__copy .sc-lede { margin-top: 1.2rem; color: var(--foam); }
+
+/* ========================================================== 6 HANDS ====== */
+.hands__stage {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+  padding: calc(var(--nav-h-tight) + 2rem) var(--sc-gutter) 3rem; align-content: center;
+}
+.hands__title { grid-column: 1 / -1; }
+.hands__panel { display: grid; gap: 1rem; text-decoration: none; color: var(--foam); align-content: start; }
+.hands__img { display: block; aspect-ratio: 16 / 10; max-height: 46svh; border-radius: 18px; overflow: hidden; box-shadow: var(--sc-e3); }
+.hands__img img { width: 100%; height: 100%; object-fit: cover; }
+.hands__text { font-size: 1.05rem; line-height: 1.5; max-width: 40ch; color: #E2D9DC; }
+.hands__text strong { display: block; font-family: var(--sc-font-display); font-weight: 400; font-size: 2.2rem; line-height: 1; color: var(--foam); margin-bottom: .4rem; }
+.hands__text .price { display: block; margin-top: .5rem; color: var(--dawn); }
+.hands__panel--b { margin-top: 2.5rem; }
+.hands__panel:hover .hands__text strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+@media (max-width: 860px) {
+  .hands__stage { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .hands__panel--b { margin-top: 2rem; }
+  .hands__text { font-size: .9rem; }
+  .hands__text strong { font-size: 2rem; }
+}
+
+/* ========================================================= 7 VOICES ====== */
+.voices__wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+.voices__story { display: grid; gap: 1.4rem; justify-items: start; }
+.voices__story .sc-body { color: #E2D9DC; }
+.voices__quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2rem; }
+.voices__quotes li { border-top: 1px solid color-mix(in oklab, var(--foam) 18%, transparent); padding-top: 1.4rem; }
+.voices__quotes blockquote { margin: 0 0 .8rem; font-size: var(--sc-t-lg); line-height: 1.45; }
+.voices__quotes blockquote p { margin: 0; }
+.voices__quotes .data { color: var(--dawn); }
+@media (max-width: 860px) { .voices__wrap { grid-template-columns: 1fr; } }
+
+/* =========================================================== 8 DEEP ====== */
+.deep__stage { display: grid; grid-template-rows: 1fr auto; }
+.deep__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.deep__inner {
+  position: relative; z-index: 3; align-self: center;
+  display: grid; justify-items: center; text-align: center; gap: 1.3rem;
+  padding: calc(var(--nav-h-tight) + 1rem) var(--sc-gutter) 1rem;
+}
+.deep__inner .sc-display { max-width: 16ch; }
+.deep__inner .sc-lede { color: #E2D9DC; max-width: 44ch; }
+.deep__badge {
+  display: block; width: clamp(140px, 20vh, 220px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 3px var(--dawn), 0 30px 60px -24px rgb(0 0 0 / .8);
+}
+.deep__badge img { width: 100%; height: 100%; object-fit: cover; }
+.deep__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: .6rem; }
+.deep__tag { font-family: var(--sc-font-display); font-size: 2rem; color: var(--coral); margin: .4rem 0 0; }
+.deep__foot { z-index: 3; border-top-color: color-mix(in oklab, var(--foam) 14%, transparent); }
+.nozzle-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* ========================================================== GAUGE ======== */
+.gauge {
+  position: fixed; right: clamp(.6rem, 1.4vw, 1.4rem); top: 50%; translate: 0 -50%; z-index: 70;
+  display: flex; align-items: center; gap: .8rem; flex-direction: row-reverse;
+}
+.gauge__layers { display: flex; flex-direction: column; gap: 3px; }
+.gauge__layers i { display: block; width: 16px; height: 2px; border-radius: 1px; background: color-mix(in oklab, var(--foam) 22%, transparent); transition: background-color 200ms var(--ease), width 200ms var(--ease); }
+.gauge__layers i.on { background: var(--coral); width: 20px; }
+.gauge ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; text-align: right; opacity: 0; translate: 8px 0; transition: opacity 200ms var(--ease), translate 200ms var(--ease); }
+.gauge:is(:hover, :focus-within) ol { opacity: 1; translate: 0 0; }
+.gauge a {
+  font: 500 .72rem/1 var(--sc-font-mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  color: var(--foam); background: rgb(18 16 20 / .72); padding: .45rem .6rem; border-radius: 6px; display: inline-block;
+}
+.gauge a[aria-current] { background: var(--coral); color: var(--abyss); }
+@media (max-width: 860px) { .gauge { display: none; } }

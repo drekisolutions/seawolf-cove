@@ -1,0 +1,191 @@
+<!--@HEAD-->
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+<!--@NAV-->
+
+<nav class="gauge" aria-label="Sections">
+  <div class="gauge__layers" aria-hidden="true"></div>
+  <ol>
+    <li><a href="#top">Surface</a></li>
+    <li><a href="#organization">Organization</a></li>
+    <li><a href="#utility">Utility</a></li>
+    <li><a href="#layers">The layers</a></li>
+    <li><a href="#accessibility">Accessibility</a></li>
+    <li><a href="#custom">Custom</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+  <!-- 1 · RECOGNITION: the breach. Layered dusk scene, the water rises and we go under. -->
+  <section id="top" class="hero" data-sc-act="pin" data-sc-span="2.3" data-sc-drift="#6E5A7E" data-lake-zone>
+    <div data-sc-stage class="hero__stage">
+      <picture class="hero__plane hero__sky" aria-hidden="true">
+        <source media="(max-width: 860px)" srcset="assets/gen/sky-p.webp">
+        <img src="assets/gen/sky.webp" alt="" width="2400" height="1357" fetchpriority="high">
+      </picture>
+      <img class="hero__plane hero__hills" src="assets/gen/hills.webp" alt="" width="2400" height="1357" aria-hidden="true">
+      <div class="hero__plane hero__mist" aria-hidden="true"></div>
+      <img class="hero__plane hero__jars" src="assets/gen/cut-jars.webp" alt="Three ribbed Seawolf Cove storage jars in olive green, black and grey" width="1400" height="1400">
+      <div class="hero__plane hero__lake" data-lake aria-hidden="true">
+        <canvas></canvas>
+      </div>
+
+      <div class="hero__copy" data-sc-cue="0 0.3 0 0.14">
+        <h1 class="hero__title">Printed in Adrian, one layer at a time.</h1>
+        <p class="hero__sub">Useful things for the house, the desk and the garage, made to order by a mother and daughter in Michigan.</p>
+        <div class="hero__ctas">
+          <!--@BTN:Shop the cove|shop.html|btn--solid-->
+          <!--@BTN:Request a custom print|custom.html|btn--ghost-->
+        </div>
+      </div>
+      <p class="hero__beat" data-sc-cue="0.56 1 0.2 0" aria-hidden="true">Under the surface, everything has a place.</p>
+    </div>
+  </section>
+
+  <!-- 2 · PROMISE: pin + kinetic. The drawing builds itself. -->
+  <section class="statement" data-sc-act="pin" data-sc-span="2" data-sc-drift="#6E5A7E">
+    <div data-sc-stage class="statement__stage">
+      <div class="statement__copy">
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0 0.96 0 0.04" data-sc-kinetic="lines">Practical things, made with care.</h2>
+        <p class="sc-lede" data-sc-cue="0.22 0.96 0.2 0.04">Batteries in a crate. Cables on a rail. Canning lids standing up straight. Small fixes for the things that drift out of place.</p>
+      </div>
+      <figure class="drawing" aria-label="Line drawing of the large storage jar: threaded lid, ribbed body, about six inches tall">
+        <svg viewBox="0 0 420 540" role="img" aria-hidden="true">
+          <g class="draw draw--a">
+            <path pathLength="1" d="M92 172 V446 Q92 488 134 488 H266 Q308 488 308 446 V172"/>
+            <path pathLength="1" d="M80 100 H320 V172 H80 Z"/>
+            <path pathLength="1" d="M92 216 H308"/>
+          </g>
+          <g class="draw draw--b">
+            <path pathLength="1" d="M108 230 V470 M124 230 V478 M140 230 V482 M156 230 V484 M172 230 V486 M188 230 V486 M204 230 V486 M220 230 V486 M236 230 V486 M252 230 V484 M268 230 V482 M284 230 V478 M300 230 V470"/>
+            <path pathLength="1" d="M88 112 V126 M104 112 V126 M120 112 V126 M136 112 V126 M152 112 V126 M168 112 V126 M184 112 V126 M200 112 V126 M216 112 V126 M232 112 V126 M248 112 V126 M264 112 V126 M280 112 V126 M296 112 V126 M312 112 V126"/>
+          </g>
+          <g class="draw draw--c">
+            <path pathLength="1" d="M360 100 V488 M350 100 H370 M350 488 H370"/>
+            <path pathLength="1" d="M320 136 L372 60 H408"/>
+            <path pathLength="1" d="M92 340 L36 300 H8"/>
+          </g>
+          <g class="draw-label">
+            <text x="374" y="300" transform="rotate(90 374 300)">about 6 in</text>
+            <text x="300" y="52">threaded lid</text>
+            <text x="8" y="290">ribbed body</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · RANGE: lateral rail through the shallows -->
+  <section id="organization" class="shallows" data-sc-act="pan" data-sc-span="5.2" data-sc-drift="#4F6A8A">
+    <div data-sc-stage class="shallows__stage" data-cursor="drag">
+      <div class="rail" data-sc-pan="0.06">
+        <div class="rail__lead">
+          <p class="data">Organization</p>
+          <h2 class="sc-display sc-display--lg">A place for the small things.</h2>
+          <p class="sc-body">Jars, crates, rails and racks for the drawer that won't close.</p>
+        </div>
+        <!--@CARD:storage-jars-->
+        <!--@CARD:battery-crate-->
+        <!--@CARD:cable-organizer-->
+        <!--@CARD:mason-lid-organizer-->
+        <div class="rail__end">
+          <p class="sc-lede">Every piece is printed to order and checked before it leaves Adrian.</p>
+          <!--@BTN:Shop the cove|shop.html?c=organization|btn--ghost-->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · RANGE: flow grid with tilt -->
+  <section id="utility" class="reef sc-section" data-sc-act="flow" data-sc-drift="#33405A">
+    <div class="sc-wrap">
+      <header class="reef__head" data-sc-in>
+        <h2 class="sc-display sc-display--lg">Fixes for the everyday knock, drip and tangle.</h2>
+      </header>
+      <div class="reef__grid" data-sc-stagger="70" data-sc-in>
+        <!--@CARD:bed-frame-bumper-->
+        <!--@CARD:headphone-holder-->
+        <!--@CARD:can-lid-cover-->
+        <!--@CARD:tape-holder-->
+        <!--@CARD:pet-piano-riser-->
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · PROOF OF CARE: the peak. The camera pushes into the layer lines. -->
+  <section id="layers" class="layers" data-sc-act="scrub" data-sc-span="2.9" data-sc-dwell="0.32" data-sc-drift="#1B1A21">
+    <div data-sc-stage data-cursor="loupe" class="layers__stage">
+      <picture>
+        <source media="(max-width: 860px)" srcset="assets/macro-poster-m.webp">
+        <img class="sc-stage__poster" src="assets/macro-poster.webp" alt="" width="1600" height="900">
+      </picture>
+      <video data-sc-scrub data-sc-src="assets/macro.mp4" data-sc-src-mobile="assets/macro-m.mp4" muted playsinline aria-hidden="true"></video>
+      <canvas class="layers__trace" aria-hidden="true"></canvas>
+      <div class="layers__loupe" aria-hidden="true"><canvas></canvas></div>
+      <div class="sc-scrim layers__scrim" aria-hidden="true"></div>
+      <div class="sc-copy layers__copy" data-sc-cue="0.12 0.9 0.28 0.2">
+        <h2 class="sc-display sc-display--xl" data-sc-kinetic="lines">Get close.</h2>
+        <p class="sc-lede">Those fine lines are the print itself, laid down one layer at a time. They're how you know it was made here, not stamped out somewhere else.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · TRUST: easier on the hands -->
+  <section id="accessibility" class="hands" data-sc-act="pin" data-sc-span="2.2" data-sc-drift="#23202B">
+    <div data-sc-stage class="hands__stage">
+      <h2 class="sc-display sc-display--lg hands__title" data-sc-cue="0 1 0 0">Easier on the hands.</h2>
+      <a class="hands__panel" href="product/pill-popper.html" data-cursor="view" data-sc-cue="0.02 1 0.3 0">
+        <span class="hands__img print"><img class="print__media" src="assets/products/pill-popper/2.webp" alt="A red pill popper pressing a tablet out of a blister pack" width="1400" height="1400" loading="lazy"></span>
+        <span class="hands__text"><strong>Pill Popper</strong> Stubborn blister packs, opened with leverage instead of a sore thumb. <span class="price"><!--@PRICE:pill-popper--></span></span>
+      </a>
+      <a class="hands__panel hands__panel--b" href="product/key-turner.html" data-cursor="view" data-sc-cue="0.24 1 0.3 0">
+        <span class="hands__img print"><img class="print__media" src="assets/products/key-turner/2.webp" alt="The EasyKey key turner on a keychain at a door lock" width="1400" height="1400" loading="lazy"></span>
+        <span class="hands__text"><strong>EasyKey Key Turner</strong> A bigger grip for turning keys, with a retractable reel so it stays handy. <span class="price"><!--@PRICE:key-turner--></span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7 · TRUST: real words from real buyers, and who makes it -->
+  <section class="voices sc-section" data-sc-act="flow" data-sc-drift="#18161C">
+    <div class="sc-wrap voices__wrap">
+      <div class="voices__story" data-sc-in>
+        <h2 class="sc-display sc-display--lg">Local, not small.</h2>
+        <p class="sc-body">Seawolf Cove began as time spent together: Brea and her daughter, a printer, and a list of everyday annoyances worth fixing. Every item is still carefully made and inspected in Adrian before it ships.</p>
+        <!--@BTN:Our story|story.html|btn--ghost-->
+      </div>
+      <ul class="voices__quotes" data-sc-stagger="80" data-sc-in>
+        <li><blockquote><p>Easy to attach and remove. Fits snug and doesn't interfere with drinking. Love the slide design for easy opening and closing.</p></blockquote><span class="data">Etsy buyer · Can Lid Cover · 5 stars</span></li>
+        <li><blockquote><p>Item was exactly as described and shipped quickly!</p></blockquote><span class="data">Siobhan · Painter's Tape Holder · 5 stars</span></li>
+        <li><blockquote><p>Will work great for our summer concerts and gatherings</p></blockquote><span class="data">Etsy buyer · Can Lid Cover · 5 stars</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 · INVITATION: the deep. The cursor becomes the print nozzle. Holds. -->
+  <section id="custom" class="deep" data-sc-act="pin" data-sc-span="1.4" data-sc-drift="#121014">
+    <div data-sc-stage class="deep__stage" data-sc-spotlight data-nozzle>
+      <img class="deep__bg" src="assets/gen/deep.webp" alt="" width="2200" height="1244" aria-hidden="true" loading="lazy">
+      <div class="deep__inner">
+        <span class="deep__badge" data-sc-cue="0 1 0 0" data-sc-rise="0"><img src="assets/badge-560.webp" alt="Seawolf Cove badge: a tribal orca breaching against a Great Lakes sunset" width="280" height="280" loading="lazy"></span>
+        <h2 class="sc-display sc-display--lg" data-sc-cue="0 1 0 0">Got an idea? We'll help you dive in.</h2>
+        <p class="sc-lede" data-sc-cue="0 1 0 0">A sketch, a measurement, your own STL, or the part that broke and nobody makes anymore. We quote before we print.</p>
+        <div class="deep__ctas" data-sc-cue="0 1 0 0" data-sc-rise="0">
+          <a class="btn btn--solid" href="custom.html" data-sc-magnet="0.3"><span class="btn__roll"><span>Request a custom print</span><span aria-hidden="true">Request a custom print</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+          <!--@BTN:Shop the cove|shop.html|btn--ghost-->
+        </div>
+        <p class="deep__tag" data-sc-cue="0 1 0 0">Creativity runs deep.</p>
+      </div>
+      <footer class="site-foot deep__foot">
+        <span>Seawolf Cove · 3D printed goods · Adrian, Michigan</span>
+        <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="custom.html">Custom prints</a><a href="story.html">Our story</a><a href="faq.html">Shipping and returns</a><a href="https://www.etsy.com/shop/SeaWolfCove" rel="noopener">Etsy shop</a></nav>
+      </footer>
+    </div>
+  </section>
+
+</main>
+<!--@BAG-->
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+<script src="js/home.js"></script>
+<!--@SCRIPTS-->

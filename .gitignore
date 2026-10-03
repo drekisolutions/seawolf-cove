@@ -1,0 +1,10 @@
+.env
+out/
+lab/shots/
+lab/mobile/
+lab/reduced/
+lab/interact/
+node_modules/
+
+.vercel
+lab/*.png

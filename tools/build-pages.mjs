@@ -1,0 +1,304 @@
+// Builds every page from data/products.json and src/index.html.
+//   node tools/build-pages.mjs
+// Output: index.html, shop.html, product/<slug>.html, custom.html, story.html,
+// faq.html, success.html. Edit the sources here, not the generated files.
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "utf8"));
+const SITE = "https://seawolfcove.com";
+const money = (c) => "$" + (c / 100).toFixed(2);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function priceRange(p) {
+  const vals = [];
+  if (p.basePrice) vals.push(p.basePrice);
+  for (const o of p.options) for (const v of o.values) if (typeof v.price === "number") vals.push(v.price);
+  if (p.priceMatrix) for (const [k, v] of Object.entries(p.priceMatrix)) if (!k.startsWith("_")) vals.push(v);
+  return { min: Math.min(...vals), max: Math.max(...vals) };
+}
+const fromLabel = (p) => { const r = priceRange(p); return r.min === r.max ? money(r.min) : "From " + money(r.min); };
+
+const ICON = {
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  fin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" width="20" height="20"><path d="M4 8h16M4 16h16"/></svg>',
+};
+export const btn = (label, href, cls = "", extra = "") =>
+  `<a class="btn ${cls}" href="${href}" ${extra}><span class="btn__roll"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ICON.fin}</a>`;
+
+function head({ title, description, r, extraCss = "", jsonld = "", ogImage = "assets/gen/sky.webp", lightBody = false }) {
+  return `<!doctype html>
+<html lang="en" data-root="${r}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${SITE}/${ogImage}">
+<meta name="theme-color" content="#121014">
+<link rel="icon" href="${r}assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Pirata+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${r}scrollcraft.css">
+<link rel="stylesheet" href="${r}css/site.css">
+${extraCss}
+${jsonld}
+</head>
+<body${lightBody ? ' class="ground-light"' : ""}>
+<a class="skip" href="#main">Skip to content</a>`;
+}
+
+function nav(r, current) {
+  const link = (href, label, key) => `<li><a href="${r}${href}"${current === key ? ' aria-current="page"' : ""}>${label}</a></li>`;
+  return `
+<header class="wave-nav" data-cursor="link">
+  <div class="wave-nav__water" aria-hidden="true"></div>
+  <div class="wave-nav__inner">
+    <a class="wave-nav__brand" href="${r}index.html" aria-label="Seawolf Cove home">
+      <span class="wave-nav__badge"><img src="${r}assets/badge-128.webp" alt="" width="64" height="64"></span>
+      <span class="wave-nav__word" aria-hidden="true">Seawolf Cove</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="wave-nav__links">
+        ${link("shop.html", "Shop", "shop")}
+        ${link("custom.html", "Custom", "custom")}
+        ${link("story.html", "Story", "story")}
+        ${link("faq.html", "FAQ", "faq")}
+      </ul>
+    </nav>
+    <button class="wave-nav__menu" type="button" aria-expanded="false" aria-controls="sea-sheet">${ICON.menu}<span>Menu</span></button>
+    <button class="wave-nav__bag" type="button" data-bag-open aria-label="Open bag">${ICON.bag}<span class="bag-count" data-n="0">0</span></button>
+  </div>
+</header>
+<div class="sea-sheet" id="sea-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <button class="icon-btn sea-sheet__close" type="button" aria-label="Close menu" style="color:var(--foam);border-color:rgb(246 242 238 / .5)">${ICON.close}</button>
+  <ul>
+    <li><a href="${r}shop.html">Shop</a></li>
+    <li><a href="${r}custom.html">Custom prints</a></li>
+    <li><a href="${r}story.html">Our story</a></li>
+    <li><a href="${r}faq.html">FAQ</a></li>
+  </ul>
+</div>`;
+}
+
+const bag = () => `
+<div class="bag" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+  <div class="bag__scrim"></div>
+  <div class="bag__panel">
+    <div class="bag__head"><h2 id="bag-title">Your bag</h2><button class="icon-btn" type="button" data-bag-close aria-label="Close bag">${ICON.close}</button></div>
+    <ul class="bag__list"></ul>
+    <div class="bag__foot">
+      <div class="bag__total"><span>Subtotal</span><span data-bag-total>$0.00</span></div>
+      <p class="bag__fine">Shipping and any tax are added at checkout. Payments are handled securely by Stripe.</p>
+      <p class="bag__error" role="alert"></p>
+      <button class="btn btn--solid" type="button" data-checkout><span class="btn__roll"><span>Checkout</span><span aria-hidden="true">Checkout</span></span>${ICON.fin}</button>
+    </div>
+  </div>
+</div>`;
+
+const foot = (r) => `
+<footer class="site-foot">
+  <span>Seawolf Cove · 3D printed goods · Adrian, Michigan</span>
+  <nav aria-label="Footer"><a href="${r}shop.html">Shop</a><a href="${r}custom.html">Custom prints</a><a href="${r}story.html">Our story</a><a href="${r}faq.html">Shipping and returns</a><a href="${data.shop.etsy}" rel="noopener">Etsy shop</a></nav>
+  <span>Creativity runs deep.</span>
+</footer>`;
+
+const scripts = (r, extra = "") => `
+<script src="${r}js/bag.js"></script>
+<script src="${r}js/water.js"></script>
+<script src="${r}js/fx.js"></script>
+${extra}
+</body>
+</html>
+`;
+
+const ldBusiness = `<script type="application/ld+json">${JSON.stringify({
+  "@context": "https://schema.org", "@type": "Store", name: "Seawolf Cove",
+  description: "3D printed organizers, utility goods, accessibility aids and custom prints, made to order in Adrian, Michigan.",
+  address: { "@type": "PostalAddress", addressLocality: "Adrian", addressRegion: "MI", addressCountry: "US" },
+  url: SITE, sameAs: [data.shop.etsy], slogan: "Creativity runs deep.",
+})}</script>`;
+
+/* ---------------------------------------------------------------- shop -- */
+function card(p, i, r) {
+  const cat = data.categories.find((c) => c.id === p.category);
+  return `<a class="card" href="${r}product/${p.slug}.html" data-cat="${p.category}" data-price="${priceRange(p).min}" data-order="${i}" data-cursor="view">
+    <div class="card__frame print" data-sc-tilt="6" data-sc-spotlight>
+      <span class="card__tag data">${cat.name}</span>
+      <img class="print__media" src="${r}assets/products/${p.slug}/1-s.webp" alt="${esc(p.alts[0])}" width="640" height="640" loading="lazy">
+      ${p.images[1] ? `<img class="print__media" src="${r}assets/products/${p.slug}/2-s.webp" alt="" width="640" height="640" loading="lazy">` : ""}
+    </div>
+    <div class="card__meta"><h3>${esc(p.name)}</h3><span class="price">${fromLabel(p)}</span></div>
+    <p>${esc(p.fixes)}</p>
+  </a>`;
+}
+
+const shopHtml = `${head({ title: "Shop the Cove", description: "Organizers, utility pieces, accessibility aids and custom prints, made to order in Adrian, Michigan. Secure checkout.", r: "", lightBody: true, jsonld: ldBusiness })}
+${nav("", "shop")}
+<main id="main" class="sc-wrap page-top">
+  <header class="page-head">
+    <h1>The cove</h1>
+    <p>Fourteen useful things, printed to order in Adrian and checked before they ship.</p>
+  </header>
+  <p class="data" data-cancel-note hidden role="status" style="margin-top:1.5rem">Checkout was cancelled. Your bag is still here.</p>
+  <div class="filters" role="toolbar" aria-label="Filter by category">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+    ${data.categories.map((c) => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="false">${c.name}</button>`).join("\n    ")}
+    <label class="sort">Sort <select data-sort><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+  </div>
+  <p class="data" data-grid-status aria-live="polite" style="margin:0 0 1.2rem">${data.products.length} items</p>
+  <div class="grid" data-grid>
+    ${data.products.map((p, i) => card(p, i, "")).join("\n    ")}
+  </div>
+</main>
+${bag()}
+${foot("")}
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+${scripts("", '<script src="js/shop.js"></script>')}`;
+
+/* -------------------------------------------------------------- product -- */
+function productPage(p) {
+  const r = "../";
+  const cat = data.categories.find((c) => c.id === p.category);
+  const range = priceRange(p);
+  const ld = `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description.join(" "),
+    image: p.images.map((_, i) => `${SITE}/assets/products/${p.slug}/${i + 1}.webp`), brand: { "@type": "Brand", name: "Seawolf Cove" },
+    material: p.material, category: cat.name,
+    offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: (range.min / 100).toFixed(2), highPrice: (range.max / 100).toFixed(2), availability: "https://schema.org/InStock", seller: { "@type": "Organization", name: "Seawolf Cove" } },
+  })}</script>`;
+  const opts = p.options.map((o) => `
+      <fieldset class="opt" data-key="${o.key}">
+        <legend>${esc(o.label)}</legend>
+        <div class="opt__vals">
+          ${o.values.map((v, i) => `<label><input type="radio" name="${o.key}" value="${esc(v.value)}"${o.values.length === 1 || i === 0 ? " checked" : ""}><span>${esc(v.value)}${typeof v.price === "number" && o.values.some((x) => x.price !== v.price) ? ` · ${money(v.price)}` : ""}</span></label>`).join("\n          ")}
+        </div>
+      </fieldset>`).join("");
+  const related = data.products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+  return `${head({ title: `${p.name} · Seawolf Cove`, description: `${p.fixes} ${fromLabel(p)}. Printed to order in Adrian, Michigan.`, r, lightBody: true, jsonld: ld, ogImage: `assets/products/${p.slug}/1.webp` })}
+${nav(r, "shop")}
+<main id="main" class="sc-wrap page-top">
+  <div class="pdp" data-pdp="${p.slug}">
+    <div class="pdp__gallery">
+      <div class="pdp__main print"><img class="print__media" src="${r}assets/products/${p.slug}/1.webp" alt="${esc(p.alts[0])}" width="1400" height="1400"></div>
+      ${p.images.length > 1 ? `<div class="pdp__thumbs" role="group" aria-label="Photos">
+        ${p.images.map((_, i) => `<button type="button" aria-current="${i === 0}" data-full="${r}assets/products/${p.slug}/${i + 1}.webp" data-alt="${esc(p.alts[i] || p.name)}" aria-label="Show photo ${i + 1}: ${esc(p.alts[i] || p.name)}"><img src="${r}assets/products/${p.slug}/${i + 1}-s.webp" alt="" width="76" height="76" loading="lazy"></button>`).join("\n        ")}
+      </div>` : ""}
+    </div>
+    <div class="pdp__info">
+      <p class="pdp__crumb"><a href="${r}shop.html">Shop</a> / <a href="${r}shop.html?c=${p.category}">${cat.name}</a></p>
+      <h1>${esc(p.name)}</h1>
+      <p class="pdp__fixes">${esc(p.fixes)}</p>
+      <div class="pdp__price" data-price data-from="${fromLabel(p)}" aria-live="polite">${fromLabel(p)}</div>
+      <p class="pdp__ship">${p.freeShipping ? "Free US shipping." : "Ships from Adrian, MI."} ${p.custom ? "Final price is quoted and agreed before production." : "Printed to order and inspected before it ships."}</p>
+      ${opts}
+      <div class="buy">
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button><output aria-live="polite">1</output><button type="button" data-qty-inc aria-label="Increase quantity">+</button></div>
+        <button class="btn btn--solid" type="button" data-add data-sc-magnet="0.22"><span class="btn__roll"><span>${p.custom ? "Start this project" : "Add to bag"}</span><span aria-hidden="true">${p.custom ? "Start this project" : "Add to bag"}</span></span>${ICON.fin}</button>
+        <p class="buy__msg" role="status"></p>
+      </div>
+      <ul class="spec">${p.specs.map((s) => `<li>${esc(s)}</li>`).join("")}<li>Material: ${esc(p.material)}</li></ul>
+      <div class="pdp__copy">${p.description.map((d) => `<p>${esc(d)}</p>`).join("")}
+        ${p.notes.length ? `<ul class="pdp__notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+        ${p.note ? `<p class="pdp__notes">${esc(p.note)}</p>` : ""}
+        ${p.credit ? `<p class="credit">${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</p>` : ""}
+      </div>
+    </div>
+  </div>
+  ${related.length ? `<section aria-labelledby="more" style="padding-bottom:5rem">
+    <h2 id="more" class="sc-display sc-display--md" style="margin-bottom:2rem">More ${cat.name.toLowerCase()}</h2>
+    <div class="grid" style="padding-bottom:0">${related.map((x, i) => card(x, i, r)).join("")}</div>
+  </section>` : ""}
+</main>
+${bag()}
+${foot(r)}
+<script src="${r}scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+${scripts(r, `<script src="${r}js/shop.js"></script>`)}`;
+}
+
+/* ------------------------------------------------------- simple pages -- */
+function simple({ file, title, description, key, body, light = true }) {
+  return [file, `${head({ title, description, r: "", lightBody: light, jsonld: ldBusiness })}
+${nav("", key)}
+<main id="main" class="sc-wrap page-top" style="padding-bottom:6rem">
+${body}
+</main>
+${bag()}
+${foot("")}
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+${scripts("")}`];
+}
+
+const customs = data.products.filter((p) => p.custom);
+const pages = [
+  simple({ file: "custom.html", key: "custom", title: "Custom Prints", description: "Custom 3D design, STL printing and replacement parts, printed in PLA or PETG in Adrian, Michigan.",
+    body: `<header class="page-head"><h1>Got an idea?</h1><p>We'll help you dive in. Send a sketch, a measurement, a photo of the broken part or your own STL file. We quote before we print.</p></header>
+<div class="grid" style="margin-top:3rem">${customs.map((p, i) => card(p, i, "")).join("")}</div>
+<section class="prose" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <ol>
+    <li>Pick the service that fits and check out. The $10 starts your project, and you describe it at checkout.</li>
+    <li>We review it and reply by email to talk through the best solution, materials and colors.</li>
+    <li>If it needs more than $10 of work, we agree the final price with you before anything is printed.</li>
+    <li>We design or prepare the file, print, inspect and ship from Adrian.</li>
+  </ol>
+  <p>Printed in PLA or PETG. Good for brackets and mounts, clips and latches, knobs and handles, organizers, adapters, prototypes and the part that was discontinued years ago.</p>
+</section>` }),
+  simple({ file: "story.html", key: "story", title: "Our Story", description: "Seawolf Cove is a mother and daughter 3D printing shop in Adrian, Michigan.",
+    body: `<header class="page-head"><h1>Made in the cove</h1><p>Printed in Adrian, one layer at a time.</p></header>
+<div class="pdp" style="margin-top:3rem">
+  <div class="pdp__main print"><img class="print__media" src="assets/products/custom-design/2.webp" alt="Our printer at work on a purple wolf figure" width="1400" height="1400" loading="lazy"></div>
+  <div class="prose">
+    <p>Seawolf Cove started as a way for Brea and her daughter to spend time together while making practical things that keep everyday life a little more organized. What began as a hobby grew into a small family business.</p>
+    <p>We focus on organization and utility: batteries, cables, canning lids, a headset that needs a home, a bed frame that keeps knocking the wall. Every piece is printed to order and inspected before it ships.</p>
+    <p>We don't currently create every design ourselves. Some pieces are made from designs by talented independent designers whose work we are licensed to produce, and we credit them on every product page. Others, like the magnetic bed bumper, are designed here.</p>
+    <h2>Credited designers</h2>
+    <ul>${data.products.filter((p) => p.credit).map((p) => `<li><a href="product/${p.slug}.html">${esc(p.name)}</a>: ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</li>`).join("")}</ul>
+    <h2>About the layer lines</h2>
+    <p>Look close at anything we make and you'll see fine horizontal lines. That's each layer of the print, laid down one pass at a time. It's a normal part of 3D printing, and it's how you know it was made here.</p>
+    <p>${btn("Shop the cove", "shop.html", "btn--solid")}</p>
+  </div>
+</div>` }),
+  simple({ file: "faq.html", key: "faq", title: "Shipping and Returns", description: "Shipping, returns, materials and care for Seawolf Cove 3D printed goods.",
+    body: `<header class="page-head"><h1>Questions</h1><p>Shipping, returns, materials and care.</p></header>
+<div class="faq prose" style="margin-top:2.5rem">
+  <details><summary>Where do orders ship from?</summary><p>Everything ships from Adrian, Michigan. We currently ship within the United States.</p></details>
+  <details><summary>How long until it ships?</summary><p>Most pieces are printed to order and ship within a few business days. The pet piano riser takes 3 to 5 business days to make. Custom work is scheduled once we agree the details with you.</p></details>
+  <details><summary>Can I return something?</summary><p>Yes. Returns and exchanges are accepted within 30 days. The buyer pays return shipping, and items must come back in their original condition.</p></details>
+  <details><summary>What are the lines on the surface?</summary><p>Layer lines. 3D printing builds each piece one thin layer at a time, and minor lines are a normal characteristic of the process. They don't affect how anything works.</p></details>
+  <details><summary>What is it made of?</summary><p>Most pieces are PLA. The bed bumper is flexible TPU with a neodymium magnet. Custom work can be PLA or PETG.</p></details>
+  <details><summary>Can it go in the dishwasher or a hot car?</summary><p>Please don't. PLA can soften with high heat, so keep it out of dishwashers and very hot places.</p></details>
+  <details><summary>Will colors match the photos exactly?</summary><p>Close, but colors can vary slightly between screens and filament batches.</p></details>
+  <details><summary>How do I pay?</summary><p>Checkout is handled securely by Stripe. We never see or store your card details.</p></details>
+</div>` }),
+  simple({ file: "success.html", key: "", title: "Thank You", description: "Your Seawolf Cove order is in.", body: `<header class="page-head"><h1>Thanks for diving in.</h1><p>Your order is in and a receipt is on its way to your email. We'll print it, check it, and ship it from Adrian. If you ordered custom work, we'll be in touch about the details.</p></header><p style="margin-top:2rem">${btn("Back to the cove", "index.html", "btn--solid")}</p>
+<script>try{localStorage.removeItem("swc-bag-v1")}catch(e){}</script>` }),
+];
+
+await mkdir(path.join(root, "product"), { recursive: true });
+await writeFile(path.join(root, "shop.html"), shopHtml);
+for (const p of data.products) await writeFile(path.join(root, "product", `${p.slug}.html`), productPage(p));
+for (const [file, html] of pages) await writeFile(path.join(root, file), html);
+
+/* home: src/index.html with partials */
+const src = await readFile(path.join(root, "src/index.html"), "utf8");
+const home = src
+  .replace("<!--@HEAD-->", head({ title: "Seawolf Cove", description: "Useful 3D printed goods, made to order by a mother and daughter in Adrian, Michigan. Printed one layer at a time.", r: "", extraCss: '<link rel="stylesheet" href="css/home.css">', jsonld: ldBusiness }))
+  .replace("<!--@NAV-->", nav("", "home"))
+  .replace("<!--@BAG-->", bag())
+  .replace("<!--@SCRIPTS-->", scripts(""))
+  .replace(/<!--@CARD:([a-z-]+)-->/g, (_, slug) => card(data.products.find((p) => p.slug === slug), 0, ""))
+  .replace(/<!--@PRICE:([a-z-]+)-->/g, (_, slug) => fromLabel(data.products.find((p) => p.slug === slug)))
+  .replace(/<!--@BTN:([^|]+)\|([^|]+)\|([^>]*)-->/g, (_, label, href, cls) => btn(label, href, cls));
+await writeFile(path.join(root, "index.html"), home);
+console.log(`built index, shop, ${data.products.length} product pages, ${pages.length} pages`);
