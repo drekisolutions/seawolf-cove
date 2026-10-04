@@ -2,18 +2,21 @@
 
 ## Latest (2026-10-04)
 
-- **v2 is live.** The orca rebrand is on `main` and deployed at https://seawolf-cove.vercel.app.
+- **Domain: seawolfcove.com is bought** (Vercel, 2026-10-04, $11.25 a year, auto-renew on, registrant Brea Moser). It is attached to the Vercel project; `www.seawolfcove.com` redirects (308) to the apex. `SITE_URL` is set to `https://seawolfcove.com` for production.
+- **v2 is live.** The orca rebrand is on `main` and deployed at https://seawolfcove.com (also https://seawolf-cove.vercel.app).
 - **Hero** now says both things: her own product line and custom work ("Made here. Made for you."), with Shop the products first and Request a quote second.
 - **Google Analytics 4 is live.** The measurement ID is `G-3VJBD40M9M`, owned by dreki.solutions@gmail.com, in the account "Seawolf Cove", property "Seawolf Cove website". Every page loads the tag. The bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead`.
 - **Privacy note** in every footer. It covers Stripe, order data, the quote form and the bag, and adds the Google Analytics and opt-out sentence only when `GA4_ID` is set.
 - **`lab/run/`** (harness screenshots) is no longer tracked. The files are still in git history on purpose; we chose not to rewrite it.
 - **Business dashboard** for Brea lives beside this repo in `Clients/Seawolf Cove/dashboard/` (not a git repo). See its README.
 
+- **GA4 access and dashboard:** Brea is an Administrator on the property (as seawolfcove@gmail.com). The dashboard reads GA4 through a service account (Google Cloud project "Seawolf Cove", Property ID 557244212); its key is only in `dashboard/data/store.json`.
+
 **Still to do:**
-1. Give Brea admin access to the GA4 property.
-2. Connect the dashboard to GA4: a Google Cloud service account plus the Property ID.
-3. Once events appear, mark `generate_lead` and `begin_checkout` as key events in GA4.
-4. When seawolfcove.com is bought, change the GA4 stream URL and `SITE_URL`.
+1. Set the GA4 data stream URL to https://seawolfcove.com (GA4 -> Admin -> Data streams).
+2. Once events appear, mark `generate_lead` and `begin_checkout` as key events in GA4.
+3. Create the **info@seawolfcove.com** mailbox (the quote form and privacy note send there), and verify the domain in Resend for review emails.
+4. The Stripe variables below are still not set on Vercel.
 
 
 ## v2: orca rebrand (2026-10-03, merged to `main` and live)
@@ -36,7 +39,7 @@ Prepared 2026-10-03 by Dreki Solutions.
 
 | What | Where |
 |---|---|
-| Live site | https://seawolf-cove.vercel.app |
+| Live site | https://seawolfcove.com (also https://seawolf-cove.vercel.app) |
 | Code (private) | https://github.com/drekisolutions/seawolf-cove |
 | Hosting | Vercel project `seawolf-cove`, team `dreki-solutions-llc`. Every push to `main` deploys to production. |
 | Local copy | `Clients/Seawolf Cove/scrollcraft/builds/seawolf-cove/` |
@@ -82,12 +85,12 @@ Prepared 2026-10-03 by Dreki Solutions.
 ## To do before taking orders
 
 1. **Stripe.** Add `STRIPE_SECRET_KEY` in Vercel → Project → Settings → Environment Variables. Use a test key first, place a test order, then switch to the live key. Never commit it.
-2. **`SITE_URL`.** Set it to the final https domain. Stripe uses it for the return links and product images.
+2. **`SITE_URL`.** Done: `https://seawolfcove.com` (production). Stripe uses it for the return links and product images.
 3. **Shipping.** `STANDARD_SHIPPING_CENTS` defaults to a $5.00 placeholder. Brea needs to confirm the real rate. The pet piano riser and the three custom services ship free, matching Etsy.
 4. **Sales tax.** Etsy collects Michigan sales tax today; on this site the shop is responsible. Set up Stripe Tax, then set `STRIPE_AUTOMATIC_TAX=true`.
 5. **Bed bumper prices.** The price for each gap and pack size was inferred from Etsy's price ranges. Confirm `priceMatrix` in `products.json`.
 6. **Designer licences.** Confirm that designs by danielbeaver, Jarda K 66 and Monosticule can be sold from an independent website, not only Etsy.
-7. **Domain.** `seawolfcove.com` is available at $11.25 a year (not purchased). Buy it, add it to the Vercel project, then update `SITE_URL`.
+7. **Domain.** Done: `seawolfcove.com` bought and attached (see Latest).
 8. **Stripe receipts and order emails.** Turn them on in the Stripe dashboard. Orders appear there; the site stores nothing.
 9. **Assets from the owner.** A vector or high-resolution badge (the kit's file is 899px). Optionally real macro photos of layer lines.
 
