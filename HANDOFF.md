@@ -1,6 +1,22 @@
 # Seawolf Cove website: handoff
 
-## v2: orca rebrand (2026-10-03, branch `rebrand-orca`, not deployed)
+## Latest (2026-10-04)
+
+- **v2 is live.** The orca rebrand is on `main` and deployed at https://seawolf-cove.vercel.app.
+- **Hero** now says both things: her own product line and custom work ("Made here. Made for you."), with Shop the products first and Request a quote second.
+- **Google Analytics 4 is live.** The measurement ID is `G-3VJBD40M9M`, owned by dreki.solutions@gmail.com, in the account "Seawolf Cove", property "Seawolf Cove website". Every page loads the tag. The bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead`.
+- **Privacy note** in every footer. It covers Stripe, order data, the quote form and the bag, and adds the Google Analytics and opt-out sentence only when `GA4_ID` is set.
+- **`lab/run/`** (harness screenshots) is no longer tracked. The files are still in git history on purpose; we chose not to rewrite it.
+- **Business dashboard** for Brea lives beside this repo in `Clients/Seawolf Cove/dashboard/` (not a git repo). See its README.
+
+**Still to do:**
+1. Give Brea admin access to the GA4 property.
+2. Connect the dashboard to GA4: a Google Cloud service account plus the Property ID.
+3. Once events appear, mark `generate_lead` and `begin_checkout` as key events in GA4.
+4. When seawolfcove.com is bought, change the GA4 stream URL and `SITE_URL`.
+
+
+## v2: orca rebrand (2026-10-03, merged to `main` and live)
 
 The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal palette, Big Shoulders Display, Public Sans and IBM Plex Mono). The home page was rebuilt around custom work: one job travels through the shop's five steps (share, quote, design, print, ship), with a work-order ticket as the navigation that gets stamped as you go.
 
@@ -8,7 +24,7 @@ The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal pale
 - The **$10 project deposits** (Custom Design, Print My STL, Replacement Parts) still work through Stripe and sit under the form on the Custom page.
 - **The printer in the hero prints.** `assets/v2/printing.mp4` (desktop) and `printing-p.mp4` (phones) play a 10-second print job inside the window's printer, then the finished part dissolves and the next job starts. It pauses when the hero is off screen and is skipped for reduced motion and data saver; the still photo shows instead.
 - **New images** (Higgsfield): the night workbench, the bracket cutout and sketch sheet, the sketch, CAD and printed frames, and the orbit clip. The bracket is an illustration of the process, not a product for sale. Real Etsy photos are used for everything sold.
-- **To go live:** review at `npm run dev`, then merge `rebrand-orca` into `main` and push. Vercel deploys on push.
+- **Deploying:** review at `npm run dev`, then push `main`. Vercel deploys on push.
 - **Brand assets needed:** the kit's logo files are small (lockup 630px, emblem 240px) with a solid dark background. They are fine on the dark site, but a transparent or vector logo would be sharper.
 
 Everything below describes v1 and still applies to checkout, products and hosting.
@@ -86,7 +102,7 @@ Prepared 2026-10-03 by Dreki Solutions.
 
 ## Making changes
 
-- **Google Analytics:** set `GA4_ID` at the top of `tools/build-pages.mjs` to the GA4 measurement ID (G-...), run `npm run pages`, commit, push. Every page gets the tag, and the bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead` events. With the ID empty, the site builds without analytics.
+- **Google Analytics:** `GA4_ID` at the top of `tools/build-pages.mjs` (currently `G-3VJBD40M9M`). After changing it, run `npm run pages`, commit, push. Every page gets the tag, and the bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead` events. With the ID empty, the site builds without analytics.
 - **Products or prices:** edit `data/products.json`, run `npm run pages`, commit, push.
 - **Home page copy:** edit `src/index.html`, run `npm run pages`.
 - **Other page templates:** edit `tools/build-pages.mjs`.
