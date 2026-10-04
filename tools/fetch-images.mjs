@@ -35,6 +35,8 @@ for (const p of data.products) {
   await mkdir(raw, { recursive: true });
   await mkdir(outDir, { recursive: true });
   await Promise.all(p.images.map(async (ref, i) => {
+    /* already built (both sizes committed): nothing to fetch, even on a fresh checkout */
+    if ((await exists(path.join(outDir, `${i + 1}.webp`))) && (await exists(path.join(outDir, `${i + 1}-s.webp`)))) return;
     const src = path.join(raw, `${i + 1}.jpg`);
     if (!(await exists(src))) {
       const size = await fetchOne(ref, src);

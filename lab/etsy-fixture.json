@@ -1,0 +1,523 @@
+{
+ "shop_id": 16610958,
+ "sections": [
+  {
+   "shop_section_id": 11,
+   "title": "Organization"
+  },
+  {
+   "shop_section_id": 12,
+   "title": "Utility"
+  },
+  {
+   "shop_section_id": 13,
+   "title": "Accessibility"
+  },
+  {
+   "shop_section_id": 14,
+   "title": "Custom"
+  },
+  {
+   "shop_section_id": 15,
+   "title": "Garden &amp; Outdoors"
+  }
+ ],
+ "listings": [
+  {
+   "listing_id": 4514841363,
+   "title": "Screw Lid Storage Jar | test",
+   "description": "x",
+   "shop_section_id": 11,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4513859093,
+   "title": "5 Slot Cable Organizer | test",
+   "description": "x",
+   "shop_section_id": 11,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4512410977,
+   "title": "Battery Crate | test",
+   "description": "x",
+   "shop_section_id": 11,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4582708778,
+   "title": "Mason Jar Lid Organizer | test",
+   "description": "x",
+   "shop_section_id": 11,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4513734411,
+   "title": "Under Desk Headphone Holder | test",
+   "description": "x",
+   "shop_section_id": 12,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4508075858,
+   "title": "Can Lid Cover | test",
+   "description": "x",
+   "shop_section_id": 12,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4586059294,
+   "title": "Magnetic Bed Frame Bumper | test",
+   "description": "x",
+   "shop_section_id": 12,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4578737331,
+   "title": "Pet Piano Riser | test",
+   "description": "x",
+   "shop_section_id": 12,
+   "price": {
+    "amount": 5000,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": false,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4518646123,
+   "title": "Pill Popper | test",
+   "description": "x",
+   "shop_section_id": 13,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4517582454,
+   "title": "EasyKey Key Turner | test",
+   "description": "x",
+   "shop_section_id": 13,
+   "price": {
+    "amount": 999,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": true,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4541769001,
+   "title": "Custom Design and Print | test",
+   "description": "x",
+   "shop_section_id": 14,
+   "price": {
+    "amount": 1000,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": false,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4541764045,
+   "title": "Print My STL File | test",
+   "description": "x",
+   "shop_section_id": 14,
+   "price": {
+    "amount": 1000,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": false,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4541770122,
+   "title": "Replacement Parts | test",
+   "description": "x",
+   "shop_section_id": 14,
+   "price": {
+    "amount": 1000,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "has_variations": false,
+   "images": [],
+   "materials": []
+  },
+  {
+   "listing_id": 4600000001,
+   "shop_section_id": 11,
+   "has_variations": true,
+   "price": {
+    "amount": 800,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "materials": [
+    "PLA"
+   ],
+   "title": "Wall Mounted Filament Spool Holder | 3D Printer Storage, Garage Organizer, Workshop Rack",
+   "description": "Keep your filament spools off the bench and on the wall. 🧵 Holds standard 1 kg spools.\n\nScrews into a stud or uses the included anchors. Printed in PETG for strength.\n\n✅ Made to order in Michigan\n✅ Ships in 3 to 5 days",
+   "images": [
+    {
+     "rank": 1,
+     "alt_text": "Black spool holder on a pegboard wall",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/a1b2c3/8700000001/il_fullxfull.8700000001_abcd.jpg"
+    },
+    {
+     "rank": 1,
+     "alt_text": "",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/d4e5f6/8700000002/il_fullxfull.8700000002_efgh.jpg"
+    }
+   ],
+   "inventory": {
+    "products": [
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 513,
+        "property_name": "Size",
+        "values": [
+         "Single spool"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 800,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     },
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 513,
+        "property_name": "Size",
+        "values": [
+         "Double spool"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 1400,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     },
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 513,
+        "property_name": "Size",
+        "values": [
+         "Triple spool"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 1900,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 0,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "listing_id": 4600000002,
+   "shop_section_id": 15,
+   "has_variations": true,
+   "price": {
+    "amount": 600,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "materials": [
+    "PETG",
+    "UV resistant"
+   ],
+   "title": "Plant Label Stakes, Set of 10 - Garden Markers",
+   "description": "Weatherproof garden stakes you can write on with a pencil or paint pen. Sized for pots and raised beds.",
+   "images": [
+    {
+     "rank": 1,
+     "alt_text": "Ten green plant stakes in a raised bed",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/0f0f0f/8700000003/il_fullxfull.8700000003_ijkl.jpg"
+    }
+   ],
+   "inventory": {
+    "products": [
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 200,
+        "property_name": "Color",
+        "values": [
+         "Green"
+        ]
+       },
+       {
+        "property_id": 100,
+        "property_name": "Length",
+        "values": [
+         "Short"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 600,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     },
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 200,
+        "property_name": "Color",
+        "values": [
+         "Green"
+        ]
+       },
+       {
+        "property_id": 100,
+        "property_name": "Length",
+        "values": [
+         "Tall"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 900,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     },
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 200,
+        "property_name": "Color",
+        "values": [
+         "Terracotta"
+        ]
+       },
+       {
+        "property_id": 100,
+        "property_name": "Length",
+        "values": [
+         "Short"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 600,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     },
+     {
+      "is_deleted": false,
+      "property_values": [
+       {
+        "property_id": 200,
+        "property_name": "Color",
+        "values": [
+         "Terracotta"
+        ]
+       },
+       {
+        "property_id": 100,
+        "property_name": "Length",
+        "values": [
+         "Tall"
+        ]
+       }
+      ],
+      "offerings": [
+       {
+        "price": {
+         "amount": 900,
+         "divisor": 100,
+         "currency_code": "USD"
+        },
+        "quantity": 5,
+        "is_enabled": true,
+        "is_deleted": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "listing_id": 4600000003,
+   "shop_section_id": 12,
+   "has_variations": false,
+   "price": {
+    "amount": 450,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "materials": [],
+   "title": "Cord Wrap for Laptop Chargers",
+   "description": "A small clip that keeps a charger cable wound up in your bag.",
+   "images": [
+    {
+     "rank": 1,
+     "alt_text": "",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/123abc/8700000004/il_fullxfull.8700000004_mnop.jpg"
+    }
+   ]
+  },
+  {
+   "listing_id": 4600000004,
+   "shop_section_id": 14,
+   "has_variations": false,
+   "price": {
+    "amount": 1000,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "materials": [],
+   "title": "Custom Cosplay Prop Printing",
+   "description": "Send your files.",
+   "images": [
+    {
+     "rank": 1,
+     "alt_text": "",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/aaa111/8700000005/il_fullxfull.8700000005_qrst.jpg"
+    }
+   ]
+  },
+  {
+   "listing_id": 4600000005,
+   "shop_section_id": 11,
+   "has_variations": true,
+   "price": {
+    "amount": 500,
+    "divisor": 100,
+    "currency_code": "USD"
+   },
+   "materials": [],
+   "title": "Drawer Divider Set",
+   "description": "Adjustable dividers.",
+   "images": [
+    {
+     "rank": 1,
+     "alt_text": "",
+     "url_fullxfull": "https://i.etsystatic.com/16610958/r/il/bbb222/8700000006/il_fullxfull.8700000006_uvwx.jpg"
+    }
+   ]
+  }
+ ]
+}

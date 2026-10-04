@@ -7,6 +7,15 @@
 - **Hero** now says both things: her own product line and custom work ("Made here. Made for you."), with Shop the products first and Request a quote second.
 - **Google Analytics 4 is live.** The measurement ID is `G-3VJBD40M9M`, owned by dreki.solutions@gmail.com, in the account "Seawolf Cove", property "Seawolf Cove website". Every page loads the tag. The bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead`.
 - **Privacy note** in every footer. It covers Stripe, order data, the quote form and the bag, and adds the Google Analytics and opt-out sentence only when `GA4_ID` is set.
+- **Etsy sync (built, waiting on an Etsy API key).** `tools/etsy-sync.mjs` plus `.github/workflows/etsy-sync.yml` run every 3 hours (or by hand from GitHub > Actions > Etsy sync > Run workflow).
+  - **New active listing:** becomes a product. It gets name, price, variation options and prices, description, photos (downloaded and resized) and category from the Etsy shop section. A new section becomes a new shop filter.
+  - **Deactivated or sold-out listing:** hidden on the site. Its page stays up but says it isn't available, and checkout refuses it. It comes back automatically when the listing is active again.
+  - **Never touched:** products already on the site, so hand-edited copy and prices stay. If Etsy's price differs, the run log reports it.
+  - **Not imported:** custom-work listings (the Custom section), and listings whose variation prices can't be read. Both are listed in the run log.
+  - **New products' copy:** taken straight from Etsy (first phrase of the title, opening paragraphs of the description). Tidy it in `data/products.json` any time; the sync won't overwrite it.
+  - **To switch it on:** register an app at etsy.com/developers/register (personal access to read the shop is enough), then add `ETSY_API_KEY` (keystring) and `ETSY_SHARED_SECRET` as repository secrets in GitHub (Settings > Secrets and variables > Actions). Until then the workflow runs and skips with a notice.
+  - **Offline test:** `node lab/make-etsy-fixture.mjs && node tools/etsy-sync.mjs --fixture lab/etsy-fixture.json --dry-run`.
+- **Analytics only on the live site.** The GA4 tag now loads only on seawolfcove.com, www and seawolf-cove.vercel.app, so local previews and automated checks don't add fake visits. Test runs on 2026-10-03 and 2026-10-04 before this change sent some localhost page views; filter `hostname = localhost` in GA4 if they show up.
 - **`lab/run/`** (harness screenshots) is no longer tracked. The files are still in git history on purpose; we chose not to rewrite it.
 - **Business dashboard** for Brea lives beside this repo in `Clients/Seawolf Cove/dashboard/` (not a git repo). See its README.
 

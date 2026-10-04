@@ -9,12 +9,14 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "utf8"));
 const SITE = "https://seawolfcove.com";
+// Products hidden by the Etsy sync (listing no longer active) keep their page but leave every list.
+const listed = data.products.filter((p) => !p.hidden);
 // Google Analytics 4 measurement ID (GA4 → Admin → Data streams → Web), e.g. "G-ABC123XYZ".
 // Leave empty to build the site without analytics.
 const GA4_ID = "G-3VJBD40M9M";
 if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID (G-...)`);
-const ga4 = GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${GA4_ID}");</script>
+// Only the live site reports: local previews and automated checks never load the tag.
+const ga4 = GA4_ID ? `<script>if(/(^|\\.)seawolfcove\\.com$|^seawolf-cove\\.vercel\\.app$/.test(location.hostname)){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config","${GA4_ID}");}</script>
 ` : "";
 const money = (c) => "$" + (c / 100).toFixed(2);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -187,12 +189,12 @@ ${nav("", "shop")}
   <p class="data" data-cancel-note hidden role="status" style="margin-top:1.5rem">Checkout was cancelled. Your bag is still here.</p>
   <div class="filters" role="toolbar" aria-label="Filter by category">
     <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
-    ${data.categories.map((c) => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="false">${c.name}</button>`).join("\n    ")}
+    ${data.categories.filter((c) => listed.some((p) => p.category === c.id)).map((c) => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="false">${c.name}</button>`).join("\n    ")}
     <label class="sort">Sort <select data-sort><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
   </div>
-  <p class="data" data-grid-status aria-live="polite" style="margin:0 0 1.2rem">${data.products.length} items</p>
+  <p class="data" data-grid-status aria-live="polite" style="margin:0 0 1.2rem">${listed.length} items</p>
   <div class="grid" data-grid>
-    ${data.products.map((p, i) => card(p, i, "")).join("\n    ")}
+    ${listed.map((p, i) => card(p, i, "")).join("\n    ")}
   </div>
 </main>
 ${bag()}
@@ -219,7 +221,7 @@ function productPage(p) {
           ${o.values.map((v, i) => `<label><input type="radio" name="${o.key}" value="${esc(v.value)}"${o.values.length === 1 || i === 0 ? " checked" : ""}><span>${esc(v.value)}${typeof v.price === "number" && o.values.some((x) => x.price !== v.price) ? ` · ${money(v.price)}` : ""}</span></label>`).join("\n          ")}
         </div>
       </fieldset>`).join("");
-  const related = data.products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+  const related = listed.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
   return `${head({ title: `${p.name} · Seawolf Cove`, description: `${p.fixes} ${fromLabel(p)}. Printed to order in Adrian, Michigan.`, r, jsonld: ld, ogImage: `assets/products/${p.slug}/1.webp` })}
 ${nav(r, "shop")}
 <main id="main" class="sc-wrap page-top">
@@ -237,7 +239,8 @@ ${nav(r, "shop")}
       <div class="pdp__price" data-price data-from="${fromLabel(p)}" aria-live="polite">${fromLabel(p)}</div>
       <p class="pdp__ship">${p.freeShipping ? "Free US shipping." : "Ships from Adrian, MI."} ${p.custom ? "Final price is quoted and agreed before production." : "Printed to order and inspected before it ships."}</p>
       ${opts}
-      <div class="buy">
+      ${p.hidden ? `<p class="buy__msg" role="status" style="margin:1.6rem 0 2rem">This piece isn't available right now. <a href="${r}shop.html" style="color:var(--surf)">See what's in the shop</a> or <a href="${r}custom.html#quote" style="color:var(--surf)">request a quote</a>.</p>` : ""}
+      <div class="buy"${p.hidden ? " hidden" : ""}>
         <div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button><output aria-live="polite">1</output><button type="button" data-qty-inc aria-label="Increase quantity">+</button></div>
         <button class="btn btn--solid" type="button" data-add><span class="btn__roll"><span>${p.custom ? "Start this project" : "Add to bag"}</span><span aria-hidden="true">${p.custom ? "Start this project" : "Add to bag"}</span></span>${ICON.fin}</button>
         <p class="buy__msg" role="status"></p>
@@ -276,7 +279,7 @@ ${foot("")}
 ${scripts("")}`];
 }
 
-const customs = data.products.filter((p) => p.custom);
+const customs = listed.filter((p) => p.custom);
 const pages = [
   simple({ file: "custom.html", key: "custom", title: "Custom Prints", description: "Custom 3D design, STL printing and replacement parts, printed in PLA or PETG in Adrian, Michigan.",
     body: `<header class="page-head"><span class="data">Custom design + 3D printing</span><h1>Custom work.<br><span class="teal">Made real.</span></h1><p>Send a photo, a sketch, the broken part or your own STL file. I'll model it, print it in PLA or PETG, and ship it from my Michigan shop. You get a price before anything is made.</p></header>
@@ -361,7 +364,7 @@ const home = src
   .replace("<!--@NAV-->", nav("", "home"))
   .replace("<!--@BAG-->", bag())
   .replace("<!--@SCRIPTS-->", scripts(""))
-  .replace(/<!--@CARD:([a-z-]+)-->/g, (_, slug) => card(data.products.find((p) => p.slug === slug), 0, "", true))
+  .replace(/<!--@CARD:([a-z-]+)-->/g, (_, slug) => { const p = listed.find((x) => x.slug === slug); return p ? card(p, 0, "", true) : ""; })
   .replace("<!--@QUOTE-->", quoteForm("", "home"))
   .replace("<footer-slot></footer-slot>", foot(""))
   .replace("<!--@REVIEWS-->", reviewsHtml())

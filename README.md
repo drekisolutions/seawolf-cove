@@ -32,6 +32,10 @@ Open http://localhost:4600. Copy `.env.example` to `.env` and add a Stripe **tes
 
 The project deploys as-is: static files plus `api/checkout.js`. Set `STRIPE_SECRET_KEY`, `SITE_URL` (your https domain), `STANDARD_SHIPPING_CENTS` and optionally `STRIPE_AUTOMATIC_TAX` in the project's environment variables. `.vercelignore` keeps build tools and raw assets out of the deployment.
 
+## Etsy sync
+
+New Etsy listings are added to the site automatically, and deactivated ones are hidden, by `tools/etsy-sync.mjs` running in GitHub Actions every 3 hours (`.github/workflows/etsy-sync.yml`). It needs `ETSY_API_KEY` and `ETSY_SHARED_SECRET` repository secrets. Run it locally with those set in the environment, add `--dry-run` to preview. See HANDOFF.md for the rules.
+
 ## Editing products
 
 Edit `data/products.json` (prices are in cents), then run `node tools/build-pages.mjs`. New photos: add Etsy image refs and run `node tools/fetch-images.mjs`.
