@@ -9,6 +9,13 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "utf8"));
 const SITE = "https://seawolfcove.com";
+// Google Analytics 4 measurement ID (GA4 → Admin → Data streams → Web), e.g. "G-ABC123XYZ".
+// Leave empty to build the site without analytics.
+const GA4_ID = "";
+if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID (G-...)`);
+const ga4 = GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${GA4_ID}");</script>
+` : "";
 const money = (c) => "$" + (c / 100).toFixed(2);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -35,7 +42,7 @@ function head({ title, description, r, extraCss = "", jsonld = "", ogImage = "as
 <html lang="en" data-root="${r}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${ga4}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(title)}">
@@ -349,7 +356,7 @@ function reviewsHtml() {
 /* home: src/index.html with partials */
 const src = await readFile(path.join(root, "src/index.html"), "utf8");
 const home = src
-  .replace("<!--@HEAD-->", head({ title: "Seawolf Cove", description: "Custom design and 3D printing from Adrian, Michigan. Send a photo, a sketch or the broken part. I model it, print it in PLA or PETG, and ship it.", r: "", extraCss: '<link rel="stylesheet" href="css/home.css">', jsonld: ldBusiness }))
+  .replace("<!--@HEAD-->", head({ title: "Seawolf Cove", description: "3D printed organizers, everyday fixes and easy-grip tools designed and made in Adrian, Michigan, plus custom work: send a photo, a sketch or the broken part and I'll make it.", r: "", extraCss: '<link rel="stylesheet" href="css/home.css">', jsonld: ldBusiness }))
   .replace("<!--@NAV-->", nav("", "home"))
   .replace("<!--@BAG-->", bag())
   .replace("<!--@SCRIPTS-->", scripts(""))

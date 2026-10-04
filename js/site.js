@@ -74,6 +74,7 @@
         window.location.href = href;
         if (status) status.textContent = "Your email app should open with this ticket filled in. Attach any photos, then send. If nothing opened, email " + EMAIL + " directly.";
         form.dispatchEvent(new CustomEvent("quote:sent", { bubbles: true }));
+        if (typeof window.gtag === "function") window.gtag("event", "generate_lead", { lead_source: "quote_form", material: d.get("material") || "not sure" });
       });
     });
   }

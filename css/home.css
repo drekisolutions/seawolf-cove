@@ -88,14 +88,14 @@
   transform: translate3d(calc(var(--mx, 0) * -30px + var(--hp, 0) * 8vw), calc(var(--hp, 0) * 42vh), 0) rotate(calc(-9deg + var(--hp, 0) * -6deg));
   filter: blur(.4px) drop-shadow(0 30px 40px rgb(0 0 0 / .55)); will-change: transform;
 }
-.bench__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(6 11 22 / .92) 0, rgb(6 11 22 / .82) calc(var(--rail) + 30vw), rgb(6 11 22 / 0) calc(var(--rail) + 52vw)); }
+.bench__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(6 11 22 / .95) 0, rgb(6 11 22 / .9) calc(var(--rail) + 34vw), rgb(6 11 22 / 0) calc(var(--rail) + 54vw)); }
 @media (max-width: 860px) { .bench__scrim { background: linear-gradient(180deg, rgb(6 11 22 / .9) 0, rgb(6 11 22 / .75) 46%, rgb(6 11 22 / 0) 62%); } }
 .bench__fade { position: absolute; inset: auto 0 0 0; height: 22vh; background: linear-gradient(transparent, var(--abyss)); pointer-events: none; }
 
-.bench__copy { position: absolute; z-index: 3; left: calc(var(--rail) + var(--sc-gutter)); top: 50%; translate: 0 -46%; max-width: 560px; }
-.bench__eyebrow { color: var(--surf); margin: 0 0 1.4rem; display: flex; align-items: center; gap: .8rem; }
+.bench__copy { position: absolute; z-index: 3; left: calc(var(--rail) + var(--sc-gutter)); top: 50%; translate: 0 -46%; max-width: 680px; }
+.bench__eyebrow { color: var(--white); margin: 0 0 1.4rem; display: flex; align-items: center; gap: .8rem; }
 .bench__eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--surf); }
-.bench__title { font: 900 clamp(4rem, 8.6vw, 8.8rem)/.85 var(--sc-font-display); text-transform: uppercase; letter-spacing: .005em; margin: 0; }
+.bench__title { font: 900 clamp(4rem, 7.4vw, 8rem)/.85 var(--sc-font-display); text-transform: uppercase; letter-spacing: .005em; margin: 0; white-space: nowrap; }
 .bench__title span { color: var(--teal); }
 .bench__sub { color: #C7CED0; font-size: 1.12rem; line-height: 1.6; max-width: 42ch; margin: 1.6rem 0 2rem; }
 .bench__ctas { display: flex; flex-wrap: wrap; gap: .8rem; }

@@ -85,6 +85,7 @@ Prepared 2026-10-03 by Dreki Solutions.
 
 ## Making changes
 
+- **Google Analytics:** set `GA4_ID` at the top of `tools/build-pages.mjs` to the GA4 measurement ID (G-...), run `npm run pages`, commit, push. Every page gets the tag, and the bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead` events. With the ID empty, the site builds without analytics.
 - **Products or prices:** edit `data/products.json`, run `npm run pages`, commit, push.
 - **Home page copy:** edit `src/index.html`, run `npm run pages`.
 - **Other page templates:** edit `tools/build-pages.mjs`.

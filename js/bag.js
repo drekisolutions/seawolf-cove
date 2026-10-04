@@ -25,6 +25,19 @@
     if (p.priceMatrix) amt = p.priceMatrix[p.options.map((o) => options[o.key]).join("|")] ?? null;
     return amt;
   }
+  // GA4 ecommerce events. gtag only exists when the build has a GA4 ID.
+  function track(name, items) {
+    if (typeof window.gtag !== "function") return;
+    ready.then(() => {
+      const rows = items.map((l) => {
+        const p = product(l.slug);
+        const amt = price(p, l.options);
+        return { item_id: l.slug, item_name: p ? p.name : l.slug, item_variant: Object.values(l.options).join(" / ") || undefined, price: amt == null ? undefined : amt / 100, quantity: l.qty };
+      });
+      const value = rows.reduce((a, r) => a + (r.price || 0) * r.quantity, 0);
+      window.gtag("event", name, { currency: "USD", value: Math.round(value * 100) / 100, items: rows });
+    }).catch(() => {});
+  }
   const lineKey = (slug, options) => slug + "::" + JSON.stringify(Object.entries(options).sort());
 
   function add(slug, options, qty = 1) {
@@ -33,6 +46,7 @@
     const hit = all.find((l) => lineKey(l.slug, l.options) === k);
     if (hit) hit.qty = Math.min(25, hit.qty + qty); else all.push({ slug, options, qty });
     write(all);
+    track("add_to_cart", [{ slug, options, qty }]);
   }
 
   /* ------------------------------------------------------------ drawer -- */
@@ -105,6 +119,7 @@
     const label = checkoutBtn.querySelector(".btn__roll span");
     const was = label ? label.textContent : "";
     if (label) label.textContent = "Opening secure checkout";
+    track("begin_checkout", lines());
     try {
       const res = await fetch(root + "api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
