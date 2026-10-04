@@ -144,6 +144,7 @@ const foot = (r) => `
   <img src="${r}assets/brand/lockup.png" alt="Seawolf Cove" width="630" height="200">
   <nav aria-label="Footer"><a href="${r}custom.html#quote">Request a quote</a><a href="${r}shop.html">Shop</a><a href="${r}story.html">Our story</a><a href="${r}faq.html">Shipping and returns</a><a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a><a href="${data.shop.etsy}" rel="noopener">Etsy shop</a></nav>
   <span>Built for you. Made to last.<br>Adrian, Michigan</span>
+  <p class="site-foot__privacy" id="privacy"><strong>Privacy.</strong> Payments go through Stripe, so card details never touch this site. Your name, email and address are used only to fill and ship your order, and I never sell or share them. The quote form opens your own email app; this site doesn't store what you type. Your bag is saved only in your browser.${GA4_ID ? ` This site uses Google Analytics, which sets cookies, to count visits and see which pages are useful. It doesn't tell me who you are. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>.` : ""} Questions: <a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a>.</p>
 </footer>`;
 
 const scripts = (r, extra = "") => `

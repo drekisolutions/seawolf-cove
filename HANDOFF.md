@@ -6,6 +6,7 @@ The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal pale
 
 - **Quote requests** go to **info@seawolfcove.com**. The form opens the visitor's email app with the request written out, so they can attach photos. Nothing is stored on the site. Make sure that mailbox exists and is checked.
 - The **$10 project deposits** (Custom Design, Print My STL, Replacement Parts) still work through Stripe and sit under the form on the Custom page.
+- **The printer in the hero prints.** `assets/v2/printing.mp4` (desktop) and `printing-p.mp4` (phones) play a 10-second print job inside the window's printer, then the finished part dissolves and the next job starts. It pauses when the hero is off screen and is skipped for reduced motion and data saver; the still photo shows instead.
 - **New images** (Higgsfield): the night workbench, the bracket cutout and sketch sheet, the sketch, CAD and printed frames, and the orbit clip. The bracket is an illustration of the process, not a product for sale. Real Etsy photos are used for everything sold.
 - **To go live:** review at `npm run dev`, then merge `rebrand-orca` into `main` and push. Vercel deploys on push.
 - **Brand assets needed:** the kit's logo files are small (lockup 630px, emblem 240px) with a solid dark background. They are fine on the dark site, but a transparent or vector logo would be sharper.

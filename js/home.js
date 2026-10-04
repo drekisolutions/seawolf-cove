@@ -64,6 +64,33 @@
     addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") tmx = (e.clientX / innerWidth - 0.5) * 2; }, { passive: true });
   }
 
+  /* the printer in the window prints while the hero is on screen. Ambient,
+     not scroll-driven; skipped for reduced motion and data saver */
+  const live = document.querySelector(".bench__live");
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (live && !reduce && !saveData) {
+    let started = false;
+    const start = () => {
+      if (started) return; started = true;
+      live.src = mobile ? live.dataset.srcMobile : live.dataset.src;
+      live.addEventListener("playing", () => live.classList.add("is-on"));
+      /* the job finishes, sits a moment, then the part dissolves back to the
+         empty plate (the still underneath) and the next job starts */
+      live.addEventListener("ended", () => {
+        setTimeout(() => {
+          live.classList.remove("is-on");
+          setTimeout(() => { live.currentTime = 0; if (onScreen) live.play().catch(() => {}); }, 900);
+        }, 1600);
+      });
+    };
+    let onScreen = false;
+    new IntersectionObserver((es) => {
+      onScreen = es[0].isIntersecting;
+      if (onScreen) { start(); if (live.ended) { live.classList.remove("is-on"); live.currentTime = 0; } live.play().catch(() => {}); }
+      else live.pause();
+    }, { threshold: 0.05 }).observe(live.closest("[data-bench]"));
+  }
+
   /* ------------------------------------------------------------- morph --- */
   const morph = document.querySelector("[data-morph]");
   const video = morph && morph.querySelector(".morph__video");

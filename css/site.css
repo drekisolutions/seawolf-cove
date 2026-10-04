@@ -198,6 +198,12 @@ body { background: var(--abyss); color: var(--sc-ink); }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .site-foot a { text-decoration: none; color: var(--sc-ink-soft); padding: .4rem 0; }
 .site-foot a:hover { color: var(--white); }
+.site-foot__privacy {
+  grid-column: 1 / -1; margin: 0; max-width: 92ch;
+  font-family: var(--sc-font-text); font-size: .82rem; line-height: 1.6; letter-spacing: 0; text-transform: none;
+}
+.site-foot__privacy strong { color: var(--white); font-weight: 600; }
+.site-foot__privacy a { padding: 0; color: var(--surf); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 760px) { .site-foot { grid-template-columns: 1fr; } }
 
 /* ============================================================== SHOP ===== */

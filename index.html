@@ -67,10 +67,14 @@
        at night. Planes: window plate, light, part, the sketch sheet in front. -->
   <section id="top" class="bench" data-sc-act="pin" data-sc-span="1.7">
     <div data-sc-stage class="bench__stage" data-bench>
-      <picture class="bench__plate" aria-hidden="true">
-        <source media="(max-width: 860px)" srcset="assets/v2/bench-p.webp">
-        <img src="assets/v2/bench.webp" alt="" width="2400" height="1357" fetchpriority="high">
-      </picture>
+      <div class="bench__plate" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 860px)" srcset="assets/v2/bench-p.webp">
+          <img src="assets/v2/bench.webp" alt="" width="2400" height="1357" fetchpriority="high">
+        </picture>
+        <!-- the printer at work: a locked-off print job that starts on this still -->
+        <video class="bench__live" muted playsinline preload="none" data-src="assets/v2/printing.mp4" data-src-mobile="assets/v2/printing-p.mp4"></video>
+      </div>
       <div class="bench__light" aria-hidden="true"></div>
       <div class="bench__scrim" aria-hidden="true"></div>
       <div class="bench__part">
@@ -352,6 +356,7 @@
   <img src="assets/brand/lockup.png" alt="Seawolf Cove" width="630" height="200">
   <nav aria-label="Footer"><a href="custom.html#quote">Request a quote</a><a href="shop.html">Shop</a><a href="story.html">Our story</a><a href="faq.html">Shipping and returns</a><a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a><a href="https://www.etsy.com/shop/SeaWolfCove" rel="noopener">Etsy shop</a></nav>
   <span>Built for you. Made to last.<br>Adrian, Michigan</span>
+  <p class="site-foot__privacy" id="privacy"><strong>Privacy.</strong> Payments go through Stripe, so card details never touch this site. Your name, email and address are used only to fill and ship your order, and I never sell or share them. The quote form opens your own email app; this site doesn't store what you type. Your bag is saved only in your browser. Questions: <a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a>.</p>
 </footer>
 <script src="scrollcraft.js"></script>
 <script>ScrollCraft.mount(document.body);</script>

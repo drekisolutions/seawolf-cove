@@ -68,8 +68,10 @@
 
 /* ============================================================ 1 · BENCH === */
 .bench__stage { height: 100vh; height: 100svh; overflow: hidden; background: var(--abyss); }
-.bench__plate, .bench__plate img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.bench__plate img { object-fit: cover; object-position: 62% 50%; }
+.bench__plate, .bench__plate img, .bench__live { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.bench__plate img, .bench__live { object-fit: cover; object-position: 62% 50%; }
+.bench__live { opacity: 0; transition: opacity 600ms ease-out; }
+.bench__live.is-on { opacity: 1; }
 .bench__plate { transform: translate3d(calc(var(--mx, 0) * -6px), calc(var(--hp, 0) * -2.5vh), 0) scale(calc(1.03 + var(--hp, 0) * .05)); transform-origin: 70% 60%; will-change: transform; }
 .bench__light {
   position: absolute; inset: 0; pointer-events: none;
@@ -89,7 +91,12 @@
   filter: blur(.4px) drop-shadow(0 30px 40px rgb(0 0 0 / .55)); will-change: transform;
 }
 .bench__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(6 11 22 / .95) 0, rgb(6 11 22 / .9) calc(var(--rail) + 34vw), rgb(6 11 22 / 0) calc(var(--rail) + 54vw)); }
-@media (max-width: 860px) { .bench__scrim { background: linear-gradient(180deg, rgb(6 11 22 / .9) 0, rgb(6 11 22 / .75) 46%, rgb(6 11 22 / 0) 62%); } }
+@media (max-width: 860px) {
+  /* dark behind the copy, with a soft window over the printer's build plate so the print shows */
+  .bench__scrim { background: linear-gradient(180deg, rgb(6 11 22 / .9) 0, rgb(6 11 22 / .75) 46%, rgb(6 11 22 / 0) 62%);
+    -webkit-mask-image: radial-gradient(22% 9% at 94% 61%, transparent 0, transparent 45%, #000 100%);
+            mask-image: radial-gradient(22% 9% at 94% 61%, transparent 0, transparent 45%, #000 100%); }
+}
 .bench__fade { position: absolute; inset: auto 0 0 0; height: 22vh; background: linear-gradient(transparent, var(--abyss)); pointer-events: none; }
 
 .bench__copy { position: absolute; z-index: 3; left: calc(var(--rail) + var(--sc-gutter)); top: 50%; translate: 0 -46%; max-width: 680px; }
@@ -105,7 +112,7 @@
 }
 
 @media (max-width: 860px) {
-  .bench__plate img { object-position: 50% 50%; }
+  .bench__plate img, .bench__live { object-position: 74% 50%; }
   .bench__copy { top: calc(var(--nav-h) + 4vh); translate: 0 0; right: var(--sc-gutter); }
   .bench__title { font-size: clamp(3.4rem, 15vw, 5rem); }
   .bench__sub { font-size: 1rem; margin: 1rem 0 1.3rem; max-width: 34ch; }

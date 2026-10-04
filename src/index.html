@@ -22,10 +22,14 @@
        at night. Planes: window plate, light, part, the sketch sheet in front. -->
   <section id="top" class="bench" data-sc-act="pin" data-sc-span="1.7">
     <div data-sc-stage class="bench__stage" data-bench>
-      <picture class="bench__plate" aria-hidden="true">
-        <source media="(max-width: 860px)" srcset="assets/v2/bench-p.webp">
-        <img src="assets/v2/bench.webp" alt="" width="2400" height="1357" fetchpriority="high">
-      </picture>
+      <div class="bench__plate" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 860px)" srcset="assets/v2/bench-p.webp">
+          <img src="assets/v2/bench.webp" alt="" width="2400" height="1357" fetchpriority="high">
+        </picture>
+        <!-- the printer at work: a locked-off print job that starts on this still -->
+        <video class="bench__live" muted playsinline preload="none" data-src="assets/v2/printing.mp4" data-src-mobile="assets/v2/printing-p.mp4"></video>
+      </div>
       <div class="bench__light" aria-hidden="true"></div>
       <div class="bench__scrim" aria-hidden="true"></div>
       <div class="bench__part">
