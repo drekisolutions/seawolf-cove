@@ -11,7 +11,7 @@ const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "u
 const SITE = "https://seawolfcove.com";
 // Google Analytics 4 measurement ID (GA4 → Admin → Data streams → Web), e.g. "G-ABC123XYZ".
 // Leave empty to build the site without analytics.
-const GA4_ID = "";
+const GA4_ID = "G-3VJBD40M9M";
 if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID (G-...)`);
 const ga4 = GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${GA4_ID}");</script>
