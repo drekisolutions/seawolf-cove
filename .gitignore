@@ -4,6 +4,7 @@ lab/shots/
 lab/mobile/
 lab/reduced/
 lab/interact/
+lab/run/
 node_modules/
 
 .vercel
