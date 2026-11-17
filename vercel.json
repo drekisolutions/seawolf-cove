@@ -1,6 +1,14 @@
 {
   "framework": null,
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/custom", "destination": "/quote", "permanent": true },
+    { "source": "/custom.html", "destination": "/quote", "permanent": true },
+    { "source": "/story", "destination": "/about", "permanent": true },
+    { "source": "/story.html", "destination": "/about", "permanent": true }
+  ],
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(css|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }] }
   ]
 }

@@ -1,6 +1,6 @@
-/* Seawolf Cove shared behaviour: header (hide on scroll down, mobile sheet)
-   and the work-order quote form, which hands off to the visitor's email app.
-   Page-local; the scrollcraft engine is untouched. */
+/* Seawolf Cove shared behaviour: header, mobile menu, reveal on scroll and the
+   custom quote form. Until the online database is connected, the quote form
+   writes the request into the visitor's own email app so files can be attached. */
 (function () {
   "use strict";
   const EMAIL = "info@seawolfcove.com";
@@ -11,13 +11,13 @@
     let lastY = scrollY;
     addEventListener("scroll", () => {
       const y = scrollY;
-      if (y > 140 && y > lastY + 4) bar.classList.add("is-hidden");
-      else if (y < lastY - 4 || y < 140) bar.classList.remove("is-hidden");
+      bar.classList.toggle("is-scrolled", y > 8);
+      if (y > 220 && y > lastY + 6) bar.classList.add("is-hidden");
+      else if (y < lastY - 6 || y < 220) bar.classList.remove("is-hidden");
       lastY = y;
     }, { passive: true });
     bar.addEventListener("focusin", () => bar.classList.remove("is-hidden"));
-    /* adding to the bag brings the bag button back into view */
-    document.addEventListener("click", (e) => { if (e.target.closest("[data-add]")) bar.classList.remove("is-hidden"); });
+    document.addEventListener("click", (e) => { if (e.target.closest("[data-add],[data-quick-add]")) bar.classList.remove("is-hidden"); });
 
     const sheet = document.querySelector(".sheet");
     const open = bar.querySelector(".bar__menu");
@@ -44,41 +44,51 @@
     });
   }
 
-  /* The quote form never sends anything itself. It writes the email the
-     visitor would have written, and their mail app sends it. */
+  function initReveal() {
+    const els = document.querySelectorAll("[data-reveal]");
+    if (!("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("is-in")); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => io.observe(el));
+  }
+
   function initQuote() {
     document.querySelectorAll("form[data-quote]").forEach((form) => {
-      const status = form.querySelector(".ticket__status");
+      const type = new URLSearchParams(location.search).get("type");
+      const sel = form.querySelector('[name="type"]');
+      if (type && sel && [...sel.options].some((o) => o.value === type)) sel.value = type;
+      const status = form.querySelector(".form__status");
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         if (!form.reportValidity()) return;
         const d = new FormData(form);
+        const v = (k, fallback = "Not given") => ((d.get(k) || "").toString().trim() || fallback);
         const have = d.getAll("have");
         const lines = [
-          "Hi Seawolf Cove,",
-          "",
-          "I'd like a quote for a custom part.",
-          "",
-          "What it is: " + (d.get("idea") || "").trim(),
-          "What I have: " + (have.length ? have.join(", ") : "Not sure yet"),
-          "Material: " + (d.get("material") || "Not sure"),
-          "Rough size: " + ((d.get("size") || "").trim() || "Not sure"),
-          "",
-          "Name: " + (d.get("name") || "").trim(),
-          "Reply to: " + (d.get("email") || "").trim(),
-          "",
-          "(I'll attach photos or sketches to this email.)",
+          "Hi Seawolf Cove,", "",
+          "I'd like a quote for a custom project.", "",
+          "Project type: " + v("type"),
+          "My idea: " + v("idea"),
+          "What I can send: " + (have.length ? have.join(", ") : "Not sure yet"),
+          "Measurements: " + v("size"),
+          "Quantity: " + v("qty", "1"),
+          "Material: " + v("material"),
+          "Color: " + v("color"),
+          "Needed by: " + v("date", "No rush"), "",
+          "Name: " + v("name"),
+          "Email: " + v("email"),
+          "Phone: " + v("phone"), "",
+          "(I've attached any photos, sketches or files to this email.)",
         ];
-        const subject = "Quote request: " + ((d.get("idea") || "").trim().split(/\s+/).slice(0, 6).join(" ") || "custom part");
-        const href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
-        window.location.href = href;
-        if (status) status.textContent = "Your email app should open with this ticket filled in. Attach any photos, then send. If nothing opened, email " + EMAIL + " directly.";
-        form.dispatchEvent(new CustomEvent("quote:sent", { bubbles: true }));
-        if (typeof window.gtag === "function") window.gtag("event", "generate_lead", { lead_source: "quote_form", material: d.get("material") || "not sure" });
+        const subject = "Quote request: " + v("type") + " from " + v("name");
+        location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
+        if (status) status.textContent = "Your email app should open with your request filled in. Attach any photos, sketches or files, then press send. If nothing opened, email " + EMAIL + " directly.";
+        if (typeof window.gtag === "function") window.gtag("event", "generate_lead", { lead_source: "quote_form", project_type: v("type") });
       });
     });
   }
 
-  const go = () => { initBar(); initQuote(); };
+  const go = () => { initBar(); initReveal(); initQuote(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();

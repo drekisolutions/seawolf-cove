@@ -1,25 +1,34 @@
-// Builds every page from data/products.json and src/index.html.
-//   node tools/build-pages.mjs
-// Output: index.html, shop.html, product/<slug>.html, custom.html, story.html,
-// faq.html, success.html. Edit the sources here, not the generated files.
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+// Builds every page of seawolfcove.com from data/products.json.
+//   node tools/build-pages.mjs        (or: npm run pages)
+// Output: index.html, shop.html, product/<slug>.html, the department pages,
+// quote, about, contact, faq, shipping-returns, privacy, terms, success,
+// sitemap.xml and robots.txt. Edit the templates here, never the generated files.
+// Design: brand kit v2 (css/tokens.css + css/site.css). Direction: the client's
+// "Website Vision & Development Direction" brief.
+import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "utf8"));
 const SITE = "https://seawolfcove.com";
-// Products hidden by the Etsy sync (listing no longer active) keep their page but leave every list.
-const listed = data.products.filter((p) => !p.hidden);
-// Google Analytics 4 measurement ID (GA4 → Admin → Data streams → Web), e.g. "G-ABC123XYZ".
-// Leave empty to build the site without analytics.
+const EMAIL = data.shop.email;
+const TODAY = new Date().toISOString().slice(0, 10);
+const longDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+// Google Analytics 4 measurement ID. Leave empty to build without analytics.
 const GA4_ID = "G-3VJBD40M9M";
-if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID (G-...)`);
-// Only the live site reports: local previews and automated checks never load the tag.
-const ga4 = GA4_ID ? `<script>if(/(^|\\.)seawolfcove\\.com$|^seawolf-cove\\.vercel\\.app$/.test(location.hostname)){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config","${GA4_ID}");}</script>
-` : "";
+if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID`);
+// Only the live site reports; local previews and automated checks never load the tag.
+const ga4 = GA4_ID ? `<script>if(/(^|\\.)seawolfcove\\.com$|^seawolf-cove\\.vercel\\.app$/.test(location.hostname)){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config","${GA4_ID}");}</script>\n` : "";
+
 const money = (c) => "$" + (c / 100).toFixed(2);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const listed = data.products.filter((p) => !p.hidden);
+const cat = (id) => data.categories.find((c) => c.id === id) || { id, name: id, dept: "home" };
+const deptOf = (p) => p.dept || cat(p.category).dept || "home";
+const dept = (id) => data.departments.find((d) => d.id === id);
+const img = (p, n = 1, small = true) => `/assets/products/${p.slug}/${n}${small ? "-s" : ""}.webp`;
 
 function priceRange(p) {
   const vals = [];
@@ -30,345 +39,671 @@ function priceRange(p) {
 }
 const fromLabel = (p) => { const r = priceRange(p); return r.min === r.max ? money(r.min) : "From " + money(r.min); };
 
-const ICON = {
-  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
-  fin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
-  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" width="20" height="20"><path d="M4 8h16M4 16h16"/></svg>',
+/* ------------------------------------------------------------- icons -- */
+const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  cart: svg('<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 2),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 2),
+  pin: svg('<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  wrench: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.4-.4-2.4 2.6-2.6Z"/>'),
+  bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z"/>'),
+  chat: svg('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>', 2.2),
+  path: svg('<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/>'),
+  layers: svg('<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>'),
+  truck: svg('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/>'),
+  lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>'),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 2),
+  mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'),
 };
-export const btn = (label, href, cls = "", extra = "") =>
-  `<a class="btn ${cls}" href="${href}" ${extra}><span class="btn__roll"><span>${label}</span><span aria-hidden="true">${label}</span></span>${ICON.fin}</a>`;
+const wave = `<svg class="wave" viewBox="0 0 120 14" fill="none" aria-hidden="true"><path d="M2 7c9.5 0 9.5-5 19-5s9.5 10 19 10 9.5-10 19-10 9.5 10 19 10 9.5-10 19-10 9.5 5 19 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const btn = (label, href, cls = "") => `<a class="btn ${cls}" href="${href}">${label}</a>`;
 
-function head({ title, description, r, extraCss = "", jsonld = "", ogImage = "assets/v2/stage-part.webp" }) {
+/* -------------------------------------------------------------- head -- */
+const ldStore = {
+  "@context": "https://schema.org", "@type": "Store", "@id": `${SITE}/#store`, name: "Seawolf Cove",
+  slogan: data.shop.tagline, url: SITE, email: EMAIL, logo: `${SITE}/assets/brand/v3/badge.png`, image: `${SITE}/assets/products/storage-jars/1.webp`,
+  description: "Custom 3D printing studio in Adrian, Michigan: home and everyday products, personalized creations, replacement parts and problem solvers, CAD design and prototyping.",
+  address: { "@type": "PostalAddress", addressLocality: "Adrian", addressRegion: "MI", addressCountry: "US" },
+  areaServed: [{ "@type": "State", name: "Michigan" }, { "@type": "Country", name: "United States" }],
+  knowsAbout: ["3D printing", "custom 3D printing", "replacement parts", "CAD design", "prototyping", "personalized gifts"],
+};
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+
+function head({ title, description, url, og = "/assets/products/storage-jars/1.webp", jsonld = [], noindex = false }) {
+  const full = title.includes("Seawolf Cove") ? title : `${title} | Seawolf Cove`;
   return `<!doctype html>
-<html lang="en" data-root="${r}">
+<html lang="en" data-root="/">
 <head>
 <meta charset="utf-8">
 ${ga4}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)}</title>
+<title>${esc(full)}</title>
 <meta name="description" content="${esc(description)}">
-<meta property="og:title" content="${esc(title)}">
+<link rel="canonical" href="${SITE}${url}">
+${noindex ? '<meta name="robots" content="noindex">\n' : ""}<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seawolf Cove">
+<meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${SITE}/${ogImage}">
-<meta name="theme-color" content="#060B16">
-<link rel="icon" href="${r}assets/favicon.png">
+<meta property="og:url" content="${SITE}${url}">
+<meta property="og:image" content="${SITE}${og}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6EFE3">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${r}scrollcraft.css">
-<link rel="stylesheet" href="${r}css/site.css">
-${extraCss}
-${jsonld}
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,100;1,9..144,400..700,100&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+${[ldStore, ...jsonld].map(ld).join("\n")}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>`;
 }
 
-function nav(r, current) {
-  const link = (href, label, key) => `<li><a href="${r}${href}"${current === key ? ' aria-current="page"' : ""}>${label}</a></li>`;
+const NAV = [
+  ["/shop", "Shop", "shop"],
+  ["/custom-creations", "Custom Creations", "custom"],
+  ["/problem-solvers", "Problem Solvers", "solve"],
+  ["/design-prototyping", "Design &amp; Prototyping", "proto"],
+  ["/about", "About", "about"],
+];
+function nav(current) {
   return `
 <header class="bar">
-  <a class="bar__brand" href="${r}index.html" aria-label="Seawolf Cove home"><img src="${r}assets/brand/lockup.png" alt="" width="630" height="200"></a>
-  <nav aria-label="Main">
-    <ul class="bar__links">
-      ${link("index.html#how", "How it works", "how")}
-      ${link("shop.html", "Shop", "shop")}
-      ${link("story.html", "Story", "story")}
-      ${link("faq.html", "FAQ", "faq")}
-    </ul>
-  </nav>
-  ${btn("Request a quote", r + "custom.html#quote", "btn--solid btn--sm")}
-  <button class="bar__menu" type="button" aria-expanded="false" aria-controls="sheet">${ICON.menu}<span>Menu</span></button>
-  <button class="bar__bag" type="button" data-bag-open aria-label="Open bag">${ICON.bag}<span class="bag-count" data-n="0">0</span></button>
+  <div class="wrap bar__in">
+    <a class="bar__brand" href="/" aria-label="Seawolf Cove home"><img src="/assets/brand/v3/lockup-light.webp" alt="Seawolf Cove" width="640" height="203"></a>
+    <nav aria-label="Main"><ul class="bar__links">
+      ${NAV.map(([h, l, k]) => `<li><a href="${h}"${current === k ? ' aria-current="page"' : ""}>${l}</a></li>`).join("\n      ")}
+    </ul></nav>
+    <div class="bar__tools">
+      ${btn("Request a quote", "/quote", "btn--sm bar__cta")}
+      <button class="icon-btn" type="button" data-bag-open aria-label="Open cart">${I.cart}<span class="bag-count" data-n="0">0</span></button>
+      <button class="icon-btn bar__menu" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu">${I.menu}</button>
+    </div>
+  </div>
 </header>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
-  <button class="icon-btn sheet__close" type="button" aria-label="Close menu">${ICON.close}</button>
-  <ol>
-    <li><a href="${r}custom.html#quote">Request a quote</a></li>
-    <li><a href="${r}index.html#how">How it works</a></li>
-    <li><a href="${r}shop.html">Shop</a></li>
-    <li><a href="${r}story.html">Our story</a></li>
-    <li><a href="${r}faq.html">FAQ</a></li>
-  </ol>
+  <div class="sheet__top"><img src="/assets/brand/v3/lockup-light.webp" alt="Seawolf Cove" width="640" height="203"><button class="icon-btn sheet__close" type="button" aria-label="Close menu">${I.close}</button></div>
+  <ul>
+    ${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("\n    ")}
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/faq">FAQ</a></li>
+  </ul>
+  ${btn("Request a custom quote", "/quote", "btn--block")}
+  <p class="sheet__small">${esc(data.shop.tagline)} Made in ${esc(data.shop.town)}.</p>
 </div>`;
 }
-
-/* The work order. One form, used on the home close and the custom page.
-   It opens the visitor's email app with the ticket written out (js/site.js);
-   without JavaScript it still posts to the same address, never a GET. */
-export const quoteForm = (r, id = "quote") => `
-<form class="ticket" data-quote id="${id}-form" action="mailto:info@seawolfcove.com" method="post" enctype="text/plain">
-  <div class="ticket__head"><img src="${r}assets/brand/lockup.png" alt="Seawolf Cove" width="630" height="200"><span class="data">Work order<br>Custom design + 3D printing</span></div>
-  <div class="ticket__body">
-    <div class="field"><label for="${id}-name">Your name</label><input id="${id}-name" name="name" type="text" autocomplete="name" required></div>
-    <div class="field"><label for="${id}-email">Email for the quote</label><input id="${id}-email" name="email" type="email" autocomplete="email" required></div>
-    <div class="field field--wide"><label for="${id}-idea">What do you need made?</label><textarea id="${id}-idea" name="idea" required placeholder="A bracket to hold my router under the desk, about 10 cm wide."></textarea></div>
-    <div class="field field--wide"><fieldset><legend>What you can send</legend>
-      <div class="choices">
-        <label><input type="checkbox" name="have" value="Photos"><span>Photos</span></label>
-        <label><input type="checkbox" name="have" value="A sketch"><span>A sketch</span></label>
-        <label><input type="checkbox" name="have" value="The broken part"><span>The broken part</span></label>
-        <label><input type="checkbox" name="have" value="Measurements"><span>Measurements</span></label>
-        <label><input type="checkbox" name="have" value="An STL file"><span>An STL file</span></label>
-      </div></fieldset></div>
-    <div class="field"><fieldset><legend>Material</legend>
-      <div class="choices">
-        <label><input type="radio" name="material" value="PLA"><span>PLA</span></label>
-        <label><input type="radio" name="material" value="PETG"><span>PETG</span></label>
-        <label><input type="radio" name="material" value="Not sure" checked><span>Not sure</span></label>
-      </div></fieldset></div>
-    <div class="field"><label for="${id}-size">Rough size</label><input id="${id}-size" name="size" type="text" placeholder="Fits in a hand"></div>
-  </div>
-  <div class="ticket__foot">
-    <p>This opens your email app with the ticket filled in, so you can attach photos. Or write to <a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a>.</p>
-    <button class="btn btn--solid" type="submit"><span class="btn__roll"><span>Request a quote</span><span aria-hidden="true">Request a quote</span></span>${ICON.fin}</button>
-    <p class="ticket__status" role="status" aria-live="polite"></p>
-  </div>
-</form>`;
 
 const bag = () => `
 <div class="bag" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bag-title">
   <div class="bag__scrim"></div>
   <div class="bag__panel">
-    <div class="bag__head"><h2 id="bag-title">Your bag</h2><button class="icon-btn" type="button" data-bag-close aria-label="Close bag">${ICON.close}</button></div>
+    <div class="bag__head"><h2 id="bag-title">Your cart</h2><button class="icon-btn" type="button" data-bag-close aria-label="Close cart">${I.close}</button></div>
     <ul class="bag__list"></ul>
     <div class="bag__foot">
       <div class="bag__total"><span>Subtotal</span><span data-bag-total>$0.00</span></div>
-      <p class="bag__fine">Shipping and any tax are added at checkout. Payments are handled securely by Stripe.</p>
+      <p class="bag__fine">Shipping, tax and any discount code are added at checkout. Payment is handled securely by Stripe.</p>
       <p class="bag__error" role="alert"></p>
-      <button class="btn btn--solid" type="button" data-checkout><span class="btn__roll"><span>Checkout</span><span aria-hidden="true">Checkout</span></span>${ICON.fin}</button>
+      <button class="btn" type="button" data-checkout><span class="btn__roll"><span>Checkout</span></span></button>
     </div>
   </div>
 </div>`;
 
-const foot = (r) => `
-<footer class="site-foot">
-  <img src="${r}assets/brand/lockup.png" alt="Seawolf Cove" width="630" height="200">
-  <nav aria-label="Footer"><a href="${r}custom.html#quote">Request a quote</a><a href="${r}shop.html">Shop</a><a href="${r}story.html">Our story</a><a href="${r}faq.html">Shipping and returns</a><a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a><a href="${data.shop.etsy}" rel="noopener">Etsy shop</a></nav>
-  <span>Built for you. Made to last.<br>Adrian, Michigan</span>
-  <p class="site-foot__privacy" id="privacy"><strong>Privacy.</strong> Payments go through Stripe, so card details never touch this site. Your name, email and address are used only to fill and ship your order, and I never sell or share them. The quote form opens your own email app; this site doesn't store what you type. Your bag is saved only in your browser.${GA4_ID ? ` This site uses Google Analytics, which sets cookies, to count visits and see which pages are useful. It doesn't tell me who you are. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>.` : ""} Questions: <a href="mailto:info@seawolfcove.com">info@seawolfcove.com</a>.</p>
+function foot() {
+  const col = (title, links) => `<div><h2>${title}</h2><ul>${links.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("")}</ul></div>`;
+  return `
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <img src="/assets/brand/v3/lockup-dark.webp" alt="Seawolf Cove" width="640" height="203" loading="lazy">
+        <p class="foot__tag">${esc(data.shop.tagline)}</p>
+        <p>Everyday creations, custom pieces, problem solvers and prototypes, designed and 3D printed in ${esc(data.shop.town)}.</p>
+        <p><a href="mailto:${EMAIL}">${EMAIL}</a></p>
+      </div>
+      <div class="foot__cols">
+        ${col("Shop", [["/shop", "Shop"], ["/custom-creations", "Custom Orders"], ["/problem-solvers", "Problem Solvers"], ["/design-prototyping", "Design &amp; Prototyping"]])}
+        ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/faq", "FAQ"]])}
+        ${col("Policies", [["/shipping-returns", "Shipping and Returns"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"]])}
+      </div>
+    </div>
+    <div class="foot__base"><span>&copy; ${new Date().getFullYear()} Seawolf Cove. Made in Michigan.</span><span>Secure checkout by Stripe</span></div>
+  </div>
 </footer>`;
+}
 
-const scripts = (r, extra = "") => `
-<script src="${r}js/bag.js"></script>
-<script src="${r}js/site.js"></script>
+const scripts = (extra = "") => `
+<script src="/js/bag.js"></script>
+<script src="/js/site.js"></script>
 ${extra}
 </body>
 </html>
 `;
 
-const ldBusiness = `<script type="application/ld+json">${JSON.stringify({
-  "@context": "https://schema.org", "@type": "Store", name: "Seawolf Cove",
-  description: "Custom design and 3D printing: replacement parts, brackets, adapters and prototypes, plus ready-made organizers, designed and printed in Adrian, Michigan.", email: "info@seawolfcove.com",
-  address: { "@type": "PostalAddress", addressLocality: "Adrian", addressRegion: "MI", addressCountry: "US" },
-  url: SITE, sameAs: [data.shop.etsy], slogan: "Your idea. Made real.",
-})}</script>`;
-
-/* ---------------------------------------------------------------- shop -- */
-function card(p, i, r, tilt = false) {
-  const cat = data.categories.find((c) => c.id === p.category);
-  return `<a class="card" href="${r}product/${p.slug}.html" data-cat="${p.category}" data-price="${priceRange(p).min}" data-order="${i}">
-    <div class="card__frame"${tilt ? ' data-sc-tilt="5"' : ""}>
-      <span class="card__tag data">${cat.name}</span>
-      <img src="${r}assets/products/${p.slug}/1-s.webp" alt="${esc(p.alts[0])}" width="640" height="640" loading="lazy">
-      ${p.images[1] ? `<img src="${r}assets/products/${p.slug}/2-s.webp" alt="" width="640" height="640" loading="lazy">` : ""}
-    </div>
-    <div class="card__meta"><h3>${esc(p.name)}</h3><span class="price">${fromLabel(p)}</span></div>
-    <p>${esc(p.fixes)}</p>
-  </a>`;
-}
-
-const shopHtml = `${head({ title: "Shop the Cove", description: "Organizers, utility pieces, accessibility aids and custom prints, made to order in Adrian, Michigan. Secure checkout.", r: "", jsonld: ldBusiness })}
-${nav("", "shop")}
-<main id="main" class="sc-wrap page-top">
-  <header class="page-head">
-    <span class="data">Ready-made</span>
-    <h1>The <span class="teal">shop</span></h1>
-    <p>Designs I print to order and check before they ship. Need something that isn't here? <a href="custom.html#quote" style="color:var(--surf)">Request a quote</a>.</p>
-  </header>
-  <p class="data" data-cancel-note hidden role="status" style="margin-top:1.5rem">Checkout was cancelled. Your bag is still here.</p>
-  <div class="filters" role="toolbar" aria-label="Filter by category">
-    <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
-    ${data.categories.filter((c) => listed.some((p) => p.category === c.id)).map((c) => `<button class="chip" type="button" data-filter="${c.id}" aria-pressed="false">${c.name}</button>`).join("\n    ")}
-    <label class="sort">Sort <select data-sort><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
-  </div>
-  <p class="data" data-grid-status aria-live="polite" style="margin:0 0 1.2rem">${listed.length} items</p>
-  <div class="grid" data-grid>
-    ${listed.map((p, i) => card(p, i, "")).join("\n    ")}
-  </div>
-</main>
-${bag()}
-${foot("")}
-<script src="scrollcraft.js"></script>
-<script>ScrollCraft.mount(document.body);</script>
-${scripts("", '<script src="js/shop.js"></script>')}`;
-
-/* -------------------------------------------------------------- product -- */
-function productPage(p) {
-  const r = "../";
-  const cat = data.categories.find((c) => c.id === p.category);
-  const range = priceRange(p);
-  const ld = `<script type="application/ld+json">${JSON.stringify({
-    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description.join(" "),
-    image: p.images.map((_, i) => `${SITE}/assets/products/${p.slug}/${i + 1}.webp`), brand: { "@type": "Brand", name: "Seawolf Cove" },
-    material: p.material, category: cat.name,
-    offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: (range.min / 100).toFixed(2), highPrice: (range.max / 100).toFixed(2), availability: "https://schema.org/InStock", seller: { "@type": "Organization", name: "Seawolf Cove" } },
-  })}</script>`;
-  const opts = p.options.map((o) => `
-      <fieldset class="opt" data-key="${o.key}">
-        <legend>${esc(o.label)}</legend>
-        <div class="opt__vals">
-          ${o.values.map((v, i) => `<label><input type="radio" name="${o.key}" value="${esc(v.value)}"${o.values.length === 1 || i === 0 ? " checked" : ""}><span>${esc(v.value)}${typeof v.price === "number" && o.values.some((x) => x.price !== v.price) ? ` · ${money(v.price)}` : ""}</span></label>`).join("\n          ")}
-        </div>
-      </fieldset>`).join("");
-  const related = listed.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
-  return `${head({ title: `${p.name} · Seawolf Cove`, description: `${p.fixes} ${fromLabel(p)}. Printed to order in Adrian, Michigan.`, r, jsonld: ld, ogImage: `assets/products/${p.slug}/1.webp` })}
-${nav(r, "shop")}
-<main id="main" class="sc-wrap page-top">
-  <div class="pdp" data-pdp="${p.slug}">
-    <div class="pdp__gallery">
-      <div class="pdp__main"><img src="${r}assets/products/${p.slug}/1.webp" alt="${esc(p.alts[0])}" width="1400" height="1400"></div>
-      ${p.images.length > 1 ? `<div class="pdp__thumbs" role="group" aria-label="Photos">
-        ${p.images.map((_, i) => `<button type="button" aria-current="${i === 0}" data-full="${r}assets/products/${p.slug}/${i + 1}.webp" data-alt="${esc(p.alts[i] || p.name)}" aria-label="Show photo ${i + 1}: ${esc(p.alts[i] || p.name)}"><img src="${r}assets/products/${p.slug}/${i + 1}-s.webp" alt="" width="76" height="76" loading="lazy"></button>`).join("\n        ")}
-      </div>` : ""}
-    </div>
-    <div class="pdp__info">
-      <p class="pdp__crumb"><a href="${r}shop.html">Shop</a> / <a href="${r}shop.html?c=${p.category}">${cat.name}</a></p>
-      <h1>${esc(p.name)}</h1>
-      <p class="pdp__fixes">${esc(p.fixes)}</p>
-      <div class="pdp__price" data-price data-from="${fromLabel(p)}" aria-live="polite">${fromLabel(p)}</div>
-      <p class="pdp__ship">${p.freeShipping ? "Free US shipping." : "Ships from Adrian, MI."} ${p.custom ? "Final price is quoted and agreed before production." : "Printed to order and inspected before it ships."}</p>
-      ${opts}
-      ${p.hidden ? `<p class="buy__msg" role="status" style="margin:1.6rem 0 2rem">This piece isn't available right now. <a href="${r}shop.html" style="color:var(--surf)">See what's in the shop</a> or <a href="${r}custom.html#quote" style="color:var(--surf)">request a quote</a>.</p>` : ""}
-      <div class="buy"${p.hidden ? " hidden" : ""}>
-        <div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button><output aria-live="polite">1</output><button type="button" data-qty-inc aria-label="Increase quantity">+</button></div>
-        <button class="btn btn--solid" type="button" data-add><span class="btn__roll"><span>${p.custom ? "Start this project" : "Add to bag"}</span><span aria-hidden="true">${p.custom ? "Start this project" : "Add to bag"}</span></span>${ICON.fin}</button>
-        <p class="buy__msg" role="status"></p>
-      </div>
-      <ul class="spec">${p.specs.map((s) => `<li>${esc(s)}</li>`).join("")}<li>Material: ${esc(p.material)}</li></ul>
-      <div class="pdp__copy">${p.description.map((d) => `<p>${esc(d)}</p>`).join("")}
-        ${p.notes.length ? `<ul class="pdp__notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-        ${p.note ? `<p class="pdp__notes">${esc(p.note)}</p>` : ""}
-        ${p.credit ? `<p class="credit">${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</p>` : ""}
-      </div>
-    </div>
-  </div>
-  ${related.length ? `<section aria-labelledby="more" style="padding-bottom:5rem">
-    <h2 id="more" class="sc-display sc-display--md" style="margin-bottom:2rem">More ${cat.name.toLowerCase()}</h2>
-    <div class="grid" style="padding-bottom:0">${related.map((x, i) => card(x, i, r)).join("")}</div>
-  </section>` : ""}
-</main>
-${bag()}
-${foot(r)}
-<script src="${r}scrollcraft.js"></script>
-<script>ScrollCraft.mount(document.body);</script>
-${scripts(r, `<script src="${r}js/shop.js"></script>`)}`;
-}
-
-/* ------------------------------------------------------- simple pages -- */
-function simple({ file, title, description, key, body, light = true }) {
-  return [file, `${head({ title, description, r: "", jsonld: ldBusiness })}
-${nav("", key)}
-<main id="main" class="sc-wrap page-top" style="padding-bottom:6rem">
+function page({ url, title, description, key = "", body, og, jsonld, noindex, shop = false }) {
+  return `${head({ title, description, url, og, jsonld, noindex })}
+${nav(key)}
+<main id="main">
 ${body}
 </main>
 ${bag()}
-${foot("")}
-<script src="scrollcraft.js"></script>
-<script>ScrollCraft.mount(document.body);</script>
-${scripts("")}`];
+${foot()}
+${scripts(shop ? '<script src="/js/shop.js"></script>' : "")}`;
 }
 
-const customs = listed.filter((p) => p.custom);
-const pages = [
-  simple({ file: "custom.html", key: "custom", title: "Custom Prints", description: "Custom 3D design, STL printing and replacement parts, printed in PLA or PETG in Adrian, Michigan.",
-    body: `<header class="page-head"><span class="data">Custom design + 3D printing</span><h1>Custom work.<br><span class="teal">Made real.</span></h1><p>Send a photo, a sketch, the broken part or your own STL file. I'll model it, print it in PLA or PETG, and ship it from my Michigan shop. You get a price before anything is made.</p></header>
-<section id="quote" class="custom-quote" aria-labelledby="quote-h" style="margin-top:3.5rem;scroll-margin-top:calc(var(--nav-h) + 1.5rem)">
-  <h2 id="quote-h" class="sc-display sc-display--md" style="margin:0 0 1.5rem">Start a work order</h2>
-  ${quoteForm("", "quote")}
-</section>
-<section class="prose" aria-labelledby="how" style="margin-top:4rem">
-  <h2 id="how">How it works</h2>
-  <ol>
-    <li><strong>Contact me.</strong> Send your idea, photos or sketches, and tell me what you need.</li>
-    <li><strong>Get a quote.</strong> I review your request and send a custom quote. If you'd rather start straight away, the $10 project deposits below begin the job, and any extra is agreed with you before production.</li>
-    <li><strong>Design and approve.</strong> I create the 3D model and send it to you for approval.</li>
-    <li><strong>Print and check.</strong> Your part is printed and quality checked.</li>
-    <li><strong>Pack and ship.</strong> Carefully packed and shipped to your door from Adrian, Michigan.</li>
-  </ol>
-  <p>Perfect for replacement parts, brackets and mounts, adapters, tools and fixtures, prototypes and organizers. Your ideas are kept private and never shared.</p>
-</section>
-<section aria-labelledby="deposits" style="margin-top:4rem">
-  <h2 id="deposits" class="sc-display sc-display--md" style="margin:0 0 2rem">Or start with a deposit</h2>
-  <div class="grid">${customs.map((p, i) => card(p, i, "")).join("")}</div>
-</section>` }),
-  simple({ file: "story.html", key: "story", title: "Our Story", description: "Practical prints, clever solutions, made in Michigan. Seawolf Cove designs and 3D prints useful things in Adrian, Michigan.",
-    body: `<header class="page-head"><span class="data">Adrian, Michigan</span><h1>Practical prints.<br><span class="teal">Clever solutions.</span></h1><p>Made in Michigan.</p></header>
-<div class="pdp" style="margin-top:3rem">
-  <div class="pdp__main"><img src="assets/products/custom-design/2.webp" alt="The shop's printer at work on a purple wolf figure" width="1400" height="1400" loading="lazy"></div>
-  <div class="prose">
-    <p>Seawolf Cove is a small, Michigan-based shop creating practical, clever, and occasionally downright nerdy things designed to make everyday life a little easier.</p>
-    <p>We design and 3D print our products ourselves, with a focus on useful organization, household solutions, accessibility, hobby gear, and everyday problem-solvers. If there's a better way to hold it, organize it, store it, mount it, or use it, we like figuring it out.</p>
-    <p>Every product starts with an idea, gets designed and tested in-house, and is made to order right here in our workshop. We care about making things that aren't just cool to look at, but are actually useful, durable, and worth having.</p>
-    <h2>A simple idea</h2>
-    <p class="story__motto">Make useful things. Solve little problems. Keep creating.</p>
-    <p>Designed. Tested. Printed in Michigan. Thanks for stopping by and supporting a small business.</p>
-    <h2>Credited designers</h2>
-    <p>A few pieces are printed from designs by independent designers, used with their licence and credited on each product page.</p>
-    <ul>${data.products.filter((p) => p.credit).map((p) => `<li><a href="product/${p.slug}.html">${esc(p.name)}</a>: ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</li>`).join("")}</ul>
-    <h2>About the layer lines</h2>
-    <p>Look close at anything we make and you'll see fine horizontal lines. That's each layer of the print, laid down one pass at a time. It's a normal part of 3D printing, and it's how you know it was made here.</p>
-    <p style="display:flex;flex-wrap:wrap;gap:.8rem">${btn("Request a quote", "custom.html#quote", "btn--solid")}${btn("Shop ready-made", "shop.html", "btn--ghost")}</p>
+/* ------------------------------------------------------------- cards -- */
+function card(p, i = 0) {
+  const c = cat(p.category);
+  return `<a class="card" href="/product/${p.slug}" data-cat="${p.category}" data-dept="${deptOf(p)}" data-price="${priceRange(p).min}" data-order="${i}">
+      <div class="card__img"><span class="tag">${esc(c.name)}</span>
+        <img src="${img(p)}" alt="${esc(p.alts[0] || p.name)}" width="640" height="640" loading="lazy">
+        ${p.images[1] ? `<img src="${img(p, 2)}" alt="" width="640" height="640" loading="lazy">` : ""}
+      </div>
+      <div class="card__body"><div class="card__row"><h3>${esc(p.name)}</h3><span class="price">${fromLabel(p)}</span></div><p>${esc(p.fixes)}</p></div>
+    </a>`;
+}
+
+/* Featured: buyable straight from the home page. Which products show is the
+   "featured" flag in data/products.json, so the dashboard can change it. */
+function featCard(p) {
+  const opts = p.options.map((o) => `<label>${esc(o.label)}<select class="select" name="${esc(o.key)}">${o.values.map((v) => `<option value="${esc(v.value)}">${esc(v.value)}${typeof v.price === "number" && o.values.some((x) => x.price !== v.price) ? ` (${money(v.price)})` : ""}</option>`).join("")}</select></label>`).join("");
+  return `<article class="feat" data-quick="${p.slug}" data-reveal>
+      <a class="feat__img" href="/product/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${img(p)}" alt="" width="640" height="640" loading="lazy"></a>
+      <div class="feat__body">
+        <div class="card__row"><h3><a href="/product/${p.slug}">${esc(p.name)}</a></h3><span class="price" data-price data-from="${fromLabel(p)}">${fromLabel(p)}</span></div>
+        <p>${esc(p.fixes)}</p>
+        <div class="feat__opts">${opts}<button class="btn btn--sm btn--block" type="button" data-quick-add>Add to cart</button></div>
+        <p class="feat__msg" role="status"></p>
+      </div>
+    </article>`;
+}
+
+function reviews(limit = 3) {
+  const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  return data.reviews.filter((r) => r.stars >= 4).slice(0, limit).map((r) => {
+    const p = data.products.find((x) => x.slug === r.product);
+    return `<figure class="review" data-reveal>
+      <div class="stars" role="img" aria-label="${r.stars} out of 5 stars">${"★".repeat(r.stars)}</div>
+      <blockquote>${esc(r.text.trim().replace(/([^.!?])$/, "$1."))}</blockquote>
+      <figcaption>${esc(r.name)}, ${fmt(r.date)}${p ? ` · <a href="/product/${p.slug}">${esc(p.name)}</a>` : ""}</figcaption>
+    </figure>`;
+  }).join("\n    ");
+}
+
+/* --------------------------------------------------------- quote form -- */
+// Every field the brief lists. Until the online database is connected the form
+// writes the request into the visitor's email app (js/site.js), where files attach.
+const QUOTE_TYPES = ["Custom creation or gift", "Replacement part or problem solver", "Design and prototyping", "Print my STL file", "Something else"];
+const quoteForm = () => `<form class="form" data-quote action="mailto:${EMAIL}" method="post" enctype="text/plain">
+  <div class="form__grid">
+    <div class="field"><label for="q-name">Your name <span class="req" aria-hidden="true">*</span></label><input id="q-name" name="name" autocomplete="name" required></div>
+    <div class="field"><label for="q-email">Email <span class="req" aria-hidden="true">*</span></label><input id="q-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="q-phone">Phone <span class="muted">(optional)</span></label><input id="q-phone" name="phone" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="q-type">Project type</label><select id="q-type" name="type">${QUOTE_TYPES.map((t) => `<option>${t}</option>`).join("")}</select></div>
+    <div class="field wide"><label for="q-idea">Tell us about your idea <span class="req" aria-hidden="true">*</span></label><textarea id="q-idea" name="idea" required placeholder="What is it for, and what should it do? Example: a replacement clip for my dishwasher rack, about 4 cm long."></textarea></div>
+    <div class="field wide"><fieldset><legend>What can you send us?</legend>
+      <div class="chips">${["Photos", "A sketch", "An STL or 3D file", "The broken part", "Measurements", "Just the idea"].map((h) => `<label><input type="checkbox" name="have" value="${h}"><span>${h}</span></label>`).join("")}</div>
+      <p class="hint">You'll attach photos, sketches and files to the email that opens when you send this.</p></fieldset></div>
+    <div class="field wide"><label for="q-size">Measurements</label><input id="q-size" name="size" placeholder="Length, width, height, or the space it needs to fit. Rough is fine."></div>
+    <div class="field"><label for="q-qty">How many?</label><input id="q-qty" name="qty" type="number" min="1" value="1" inputmode="numeric"></div>
+    <div class="field"><label for="q-date">Needed by <span class="muted">(optional)</span></label><input id="q-date" name="date" type="date"></div>
+    <div class="field"><label for="q-mat">Material</label><select id="q-mat" name="material"><option>Not sure, recommend one</option><option>PLA (everyday, lots of colors)</option><option>PETG (tougher, handles heat)</option><option>TPU (flexible)</option></select></div>
+    <div class="field"><label for="q-color">Color <span class="muted">(if you know)</span></label><input id="q-color" name="color" placeholder="Teal, black, match my kitchen…"></div>
   </div>
-</div>` }),
-  simple({ file: "faq.html", key: "faq", title: "Shipping and Returns", description: "Shipping, returns, materials and care for Seawolf Cove 3D printed goods.",
-    body: `<header class="page-head"><h1>Questions</h1><p>Shipping, returns, materials and care.</p></header>
-<div class="faq prose" style="margin-top:2.5rem">
-  <details><summary>Where do orders ship from?</summary><p>Everything ships from Adrian, Michigan. We currently ship within the United States.</p></details>
-  <details><summary>How long until it ships?</summary><p>Most pieces are printed to order and ship within a few business days. The pet piano riser takes 3 to 5 business days to make. Custom work is scheduled once we agree the details with you.</p></details>
-  <details><summary>Can I return something?</summary><p>Yes. Returns and exchanges are accepted within 30 days. The buyer pays return shipping, and items must come back in their original condition.</p></details>
-  <details><summary>What are the lines on the surface?</summary><p>Layer lines. 3D printing builds each piece one thin layer at a time, and minor lines are a normal characteristic of the process. They don't affect how anything works.</p></details>
-  <details><summary>What is it made of?</summary><p>Most pieces are PLA. The bed bumper is flexible TPU with a neodymium magnet. Custom work can be PLA or PETG.</p></details>
-  <details><summary>Can it go in the dishwasher or a hot car?</summary><p>Please don't. PLA can soften with high heat, so keep it out of dishwashers and very hot places.</p></details>
-  <details><summary>Will colors match the photos exactly?</summary><p>Close, but colors can vary slightly between screens and filament batches.</p></details>
-  <details><summary>How do I pay?</summary><p>Checkout is handled securely by Stripe. We never see or store your card details.</p></details>
-</div>` }),
-  simple({ file: "success.html", key: "", title: "Thank You", description: "Your Seawolf Cove order is in.", body: `<header class="page-head"><h1>Thank <span class="teal">you.</span></h1><p>Your order is in and a receipt is on its way to your email. We'll print it, check it, and ship it from Adrian. If you ordered custom work, we'll be in touch about the details.</p></header><p style="margin-top:2rem">${btn("Back to home", "index.html", "btn--solid")}</p>
-<script>try{localStorage.removeItem("swc-bag-v1")}catch(e){}</script>` }),
+  <div class="form__foot">
+    <p class="form__note">${I.info}<span>Nothing is charged when you send a request. We'll reply with questions or a quote, and nothing is made until you approve it.</span></p>
+    <button class="btn" type="submit">Send my request ${I.arrow}</button>
+    <p class="form__status" role="status" aria-live="polite"></p>
+  </div>
+</form>`;
+
+const quoteBand = (title = "Have Something in Mind? <em>Let's Make It Happen.</em>", text = "Whether it's a custom gift, a hard-to-find replacement part, or an idea you've been wanting to bring to life, we'd love to hear about it.") => `
+<section class="section"><div class="wrap"><div class="band" data-reveal>
+  <div class="band__in">
+    <div>${wave}<h2>${title}</h2><p class="lede" style="color:#c9d4de">${text}</p><div class="btn-row" style="margin-top:28px">${btn("Request a Custom Quote", "/quote", "btn--light")}</div></div>
+    <ol class="steps">
+      <li><div><strong>Tell us your idea</strong><span>A photo, a sketch, the broken part, measurements or a file. No CAD skills needed.</span></div></li>
+      <li><div><strong>Get a quote</strong><span>We ask any questions, work out the design and send you a clear price.</span></div></li>
+      <li><div><strong>Approve it</strong><span>Nothing is made or charged until you say yes.</span></div></li>
+      <li><div><strong>We make it and ship it</strong><span>Printed, checked and sent from our Michigan workshop.</span></div></li>
+    </ol>
+  </div>
+</div></div></section>`;
+
+/* --------------------------------------------------------------- home -- */
+const DOOR_IMG = { home: ["tape-holder", 1], custom: ["custom-design", 2], solve: ["custom-design", 3], proto: ["custom-design", 1] };
+const DOOR_ALT = {
+  home: "A painter's tape holder mounted on the wall with a roll of blue tape and a marker",
+  custom: "A one-of-a-kind green cactus holder on a tan tray",
+  solve: "Printed wall brackets in black and green",
+  proto: "A 3D printer building a purple wolf figure layer by layer",
+};
+const DOOR_CTA = { home: "Shop everyday", custom: "Make it personal", solve: "Solve a problem", proto: "Start a project" };
+const doors = () => `<div class="doors">
+    ${data.departments.map((d, i) => `<a class="door" href="${d.page}" data-reveal>
+      <div class="door__img"><img src="/assets/products/${DOOR_IMG[d.id][0]}/${DOOR_IMG[d.id][1]}-s.webp" alt="${esc(DOOR_ALT[d.id])}" width="640" height="640" loading="lazy"></div>
+      <div class="door__body"><span class="door__num">0${i + 1}</span><h3>${esc(d.name)}</h3><p>${esc(d.line)}</p><span class="link-arrow">${DOOR_CTA[d.id]}</span></div>
+    </a>`).join("\n    ")}
+  </div>`;
+
+const WHY = [
+  [I.pin, "Made in Michigan", `Designed and printed in our own workshop in ${esc(data.shop.town)}, then packed and shipped by the people who made it.`],
+  [I.wrench, "Custom solutions", "If it isn't in the shop, ask. Personal gifts, replacement parts and one-off fixes are a big part of what we do."],
+  [I.bulb, "Practical and creative", "Some pieces are fun, some are useful, the best are both. Everything has to earn its place in your home."],
+  [I.chat, "Personal attention", "You talk to the person designing your project, not a ticket queue. Questions get real answers."],
+  [I.path, "From idea to finished product", "Bring a sketch, a measurement or a broken part. We handle the design, the testing and the printing."],
+  [I.layers, "Small-batch and custom production", "One custom piece or a short production run, each printed and checked by hand."],
 ];
 
-await mkdir(path.join(root, "product"), { recursive: true });
-await writeFile(path.join(root, "shop.html"), shopHtml);
-for (const p of data.products) await writeFile(path.join(root, "product", `${p.slug}.html`), productPage(p));
-for (const [file, html] of pages) await writeFile(path.join(root, file), html);
+const featured = listed.filter((p) => p.featured).slice(0, 4);
+const homeBody = `
+<section class="hero">
+  <div class="wrap hero__in">
+    <div>
+      <p class="eyebrow">Made in ${esc(data.shop.town)}</p>
+      <h1>A Little Creativity Goes a <em>Long Way.</em></h1>
+      <p class="lede">From everyday essentials and personalized creations to custom-designed solutions and prototypes, we turn ideas into things you can actually hold, use, and enjoy.</p>
+      <div class="btn-row">${btn("Shop Our Creations", "/shop")}${btn("Bring Us Your Idea", "/quote", "btn--ghost")}</div>
+      <ul class="hero__trust">
+        <li>${I.pin}Designed and printed in Michigan</li>
+        <li>${I.heart}Small business, real people</li>
+        <li>${I.lock}Secure checkout</li>
+      </ul>
+    </div>
+    <div class="hero__art">
+      <div class="hero__main"><img src="/assets/products/storage-jars/1.webp" alt="Seawolf Cove screw lid storage jars in green and gray on a wooden desk" width="1400" height="1400" fetchpriority="high"></div>
+      <div class="hero__side"><img src="/assets/products/pill-popper/1-s.webp" alt="Red and gray easy-grip pill poppers on a wooden table" width="640" height="640"></div>
+      <div class="hero__stamp"><img src="/assets/brand/v3/badge.webp" alt="" width="360" height="360"></div>
+    </div>
+  </div>
+</section>
 
-/* Etsy reviews, verbatim from data/products.json, one at a time in the
-   Pack & ship act. Cue windows are spread evenly; only the last one holds. */
-function reviewsHtml() {
-  const rs = data.reviews.filter((r) => r.stars >= 4);
-  const n = rs.length, step = 0.96 / n;
-  const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  return rs.map((r, i) => {
-    const p = data.products.find((x) => x.slug === r.product);
-    const from = i === 0 ? 0 : +(i * step - 0.04).toFixed(2);
-    const to = i === n - 1 ? 0.96 : +((i + 1) * step).toFixed(2);
-    const cue = i === 0 ? `0 ${to} 0 0.25` : i === n - 1 ? `${from} ${to} 0.2 0.04` : `${from} ${to} 0.2 0.25`;
-    return `<blockquote class="ship__q" data-sc-cue="${cue}"><p>${esc(r.text.trim().replace(/([^.!?])$/, "$1."))}</p><footer class="data">${esc(r.name)} · <a href="product/${p.slug}.html">${esc(p.name)}</a> · ${"★".repeat(r.stars)}<span class="sr-only"> ${r.stars} out of 5 stars</span> · ${fmt(r.date)}</footer></blockquote>`;
-  }).join("\n        ");
+<section class="section section--shell" id="explore">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Explore Seawolf Cove</p><h2>Four ways to <em>work with us</em></h2></div><p>Buy something we've already made, ask for something personal, bring us a problem to solve, or bring us an idea to turn into something real.</p></div>
+    ${doors()}
+  </div>
+</section>
+
+<section class="section" id="featured">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Featured Creations</p><h2>Ready to <em>ship</em></h2></div><a class="link-arrow" href="/shop">See everything in the shop</a></div>
+    <div class="feats">
+    ${featured.map(featCard).join("\n    ")}
+    </div>
+  </div>
+</section>
+
+${quoteBand()}
+
+<section class="section section--sand" id="behind">
+  <div class="wrap split">
+    <div class="photo-pair" data-reveal>
+      <figure><img src="/assets/products/custom-design/1.webp" alt="One of the Seawolf Cove printers building a purple wolf figure" width="1400" height="1400" loading="lazy"></figure>
+      <figure><img src="/assets/products/print-my-stl/2-s.webp" alt="The same clip printed in gray, black, red and white" width="640" height="640" loading="lazy"></figure>
+    </div>
+    <div>
+      <p class="eyebrow">Behind the Creations</p>
+      <h2>A real workshop, <em>real people</em></h2>
+      <p class="lede">Seawolf Cove is a small business run by ${esc(data.shop.owner)} in ${esc(data.shop.town)}. Every piece starts as an idea at the workbench, gets designed and tested in-house, and is printed on our own machines.</p>
+      <ul class="ticks">
+        <li>Designed here, often through several test prints before it's right</li>
+        <li>Printed to order on our own printers, not in a factory</li>
+        <li>Checked by hand, packed with care and shipped from Michigan</li>
+      </ul>
+      ${btn("Meet the maker", "/about", "btn--ghost")}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Why Seawolf Cove?</p><h2>Creativity <em>runs deep</em></h2></div></div>
+    <div class="whys">
+      ${WHY.map(([ic, h, t]) => `<div class="why" data-reveal><div class="why__icon">${ic}</div><h3>${h}</h3><p>${t}</p></div>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+
+<section class="section section--shell" id="reviews">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Customer Reviews</p><h2>Kind words from <em>real customers</em></h2></div><p>We'll keep adding reviews and photos of finished orders as they come in.</p></div>
+    <div class="reviews">
+    ${reviews()}
+    </div>
+  </div>
+</section>`;
+
+/* ---------------------------------------------------------------- shop -- */
+const shopFilters = () => {
+  const chips = [["all", "All"]];
+  for (const c of data.categories) if (listed.some((p) => p.category === c.id && deptOf(p) === "home")) chips.push([`c:${c.id}`, c.name]);
+  for (const d of data.departments) if (d.id !== "home" && listed.some((p) => deptOf(p) === d.id)) chips.push([`d:${d.id}`, d.name]);
+  return chips.map(([v, l]) => `<button class="chip" type="button" data-filter="${v}" aria-pressed="${v === "all"}">${esc(l)}</button>`).join("\n      ");
+};
+const shopBody = `
+<header class="page-head"><div class="wrap">
+  <p class="eyebrow">The shop</p>
+  <h1>Shop Our <em>Creations</em></h1>
+  <p class="lede">Useful, good-looking things for the house, desk, kitchen, pets and games, each one printed to order and checked by hand. Don't see what you need? <a href="/quote">Ask us to make it</a>.</p>
+</div></header>
+<section class="section" style="padding-top:0"><div class="wrap">
+  <p class="note" data-cancel-note hidden role="status">Checkout was cancelled. Your cart is still here.</p>
+  <div class="filters" role="toolbar" aria-label="Filter products">
+      ${shopFilters()}
+    <label class="filters__sort">Sort <select class="select" data-sort><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+  </div>
+  <p class="grid-status" data-grid-status aria-live="polite">${listed.length} items</p>
+  <div class="grid" data-grid>
+    ${listed.map((p, i) => card(p, i)).join("\n    ")}
+  </div>
+</div></section>
+${quoteBand("Not seeing it? <em>We can make it.</em>", "Personalized pieces, custom colors, replacement parts and brand-new ideas all start with a quick request.")}`;
+
+/* ------------------------------------------------------------- product -- */
+function productPage(p) {
+  const c = cat(p.category), d = dept(deptOf(p)), range = priceRange(p);
+  const url = `/product/${p.slug}`;
+  const jsonld = [{
+    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.description.join(" "), sku: p.slug,
+    image: p.images.map((_, i) => `${SITE}${img(p, i + 1, false)}`), brand: { "@type": "Brand", name: "Seawolf Cove" }, material: p.material, category: c.name,
+    offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: (range.min / 100).toFixed(2), highPrice: (range.max / 100).toFixed(2), availability: p.hidden ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", url: SITE + url, seller: { "@id": `${SITE}/#store` } },
+  }, {
+    "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE}/shop` },
+      { "@type": "ListItem", position: 2, name: d.name, item: SITE + d.page },
+      { "@type": "ListItem", position: 3, name: p.name, item: SITE + url },
+    ],
+  }];
+  const opts = p.options.map((o) => `
+      <fieldset class="opt" data-key="${esc(o.key)}">
+        <legend>${esc(o.label)}</legend>
+        <div class="opt__vals">
+          ${o.values.map((v, i) => `<label><input type="radio" name="${esc(o.key)}" value="${esc(v.value)}"${i === 0 ? " checked" : ""}><span>${esc(v.value)}${typeof v.price === "number" && o.values.some((x) => x.price !== v.price) ? ` · ${money(v.price)}` : ""}</span></label>`).join("\n          ")}
+        </div>
+      </fieldset>`).join("");
+  const sameDept = listed.filter((x) => x.slug !== p.slug && deptOf(x) === deptOf(p));
+  const related = [...sameDept.filter((x) => x.category === p.category), ...sameDept.filter((x) => x.category !== p.category), ...listed.filter((x) => x.slug !== p.slug && deptOf(x) !== deptOf(p))].slice(0, 4);
+  const body = `
+<div class="wrap">
+  <div class="pdp" data-pdp="${p.slug}">
+    <div class="pdp__gallery">
+      <div class="pdp__main"><img src="${img(p, 1, false)}" alt="${esc(p.alts[0] || p.name)}" width="1400" height="1400" fetchpriority="high"></div>
+      ${p.images.length > 1 ? `<div class="pdp__thumbs" role="group" aria-label="Photos">
+        ${p.images.map((_, i) => `<button type="button" aria-current="${i === 0}" data-full="${img(p, i + 1, false)}" data-alt="${esc(p.alts[i] || p.name)}" aria-label="Show photo ${i + 1}"><img src="${img(p, i + 1)}" alt="" width="76" height="76" loading="lazy"></button>`).join("\n        ")}
+      </div>` : ""}
+    </div>
+    <div class="pdp__info">
+      <p class="crumb"><a href="/shop">Shop</a> / <a href="${d.page}">${esc(d.name)}</a> / ${esc(c.name)}</p>
+      <h1>${esc(p.name)}</h1>
+      <p class="pdp__fixes">${esc(p.fixes)}</p>
+      <div class="pdp__price" data-price data-from="${fromLabel(p)}" aria-live="polite">${fromLabel(p)}</div>
+      <p class="pdp__ship">${p.freeShipping ? "Free US shipping. " : ""}${p.custom ? "This starts your project. The final price is quoted and agreed with you before anything is made." : "Printed to order in Michigan and checked by hand before it ships."}</p>
+      ${opts}
+      ${p.hidden ? `<p class="note" role="status">This piece isn't available right now. <a href="/shop">See what's in the shop</a> or <a href="/quote">ask us about it</a>.</p>` : ""}
+      <div class="buy"${p.hidden ? " hidden" : ""}>
+        <div class="qty" role="group" aria-label="Quantity"><button type="button" data-qty-dec aria-label="Decrease quantity">&minus;</button><output aria-live="polite">1</output><button type="button" data-qty-inc aria-label="Increase quantity">+</button></div>
+        <button class="btn" type="button" data-add>${p.custom ? "Start this project" : "Add to cart"}</button>
+        <p class="buy__msg" role="status"></p>
+      </div>
+      <ul class="assure">
+        <li>${I.truck}Ships from ${esc(data.shop.town)}. Shipping is calculated at checkout.</li>
+        <li>${I.lock}Secure checkout by Stripe. Discount codes go in at checkout.</li>
+        <li>${I.chat}<span>Need a different size or color? <a href="/quote">Ask for a custom version</a>.</span></li>
+      </ul>
+      <ul class="spec">${p.specs.map((s) => `<li>${esc(s)}</li>`).join("")}<li>Material: ${esc(p.material)}</li></ul>
+      <div class="pdp__copy">${p.description.map((x) => `<p>${esc(x)}</p>`).join("")}
+        ${p.notes.length ? `<ul>${p.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+        ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+        ${p.credit ? `<p class="credit">Design credit: ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</p>` : ""}
+      </div>
+    </div>
+  </div>
+</div>
+${related.length ? `<section class="section section--shell" aria-labelledby="related"><div class="wrap">
+  <div class="sec-head"><h2 id="related">You might also like</h2><a class="link-arrow" href="/shop">Back to the shop</a></div>
+  <div class="grid">${related.map((x, i) => card(x, i)).join("")}</div>
+</div></section>` : ""}`;
+  return page({ url, title: p.name, description: `${p.fixes} ${fromLabel(p)}. Designed and 3D printed by Seawolf Cove in ${data.shop.town}.`.slice(0, 300), key: "shop", body, og: img(p, 1, false), jsonld, shop: true });
 }
 
-/* home: src/index.html with partials */
-const src = await readFile(path.join(root, "src/index.html"), "utf8");
-const home = src
-  .replace("<!--@HEAD-->", head({ title: "Seawolf Cove", description: "3D printed organizers, everyday fixes and easy-grip tools designed and made in Adrian, Michigan, plus custom work: send a photo, a sketch or the broken part and I'll make it.", r: "", extraCss: '<link rel="stylesheet" href="css/home.css">', jsonld: ldBusiness }))
-  .replace("<!--@NAV-->", nav("", "home"))
-  .replace("<!--@BAG-->", bag())
-  .replace("<!--@SCRIPTS-->", scripts(""))
-  .replace(/<!--@CARD:([a-z-]+)-->/g, (_, slug) => { const p = listed.find((x) => x.slug === slug); return p ? card(p, 0, "", true) : ""; })
-  .replace("<!--@QUOTE-->", quoteForm("", "home"))
-  .replace("<footer-slot></footer-slot>", foot(""))
-  .replace("<!--@REVIEWS-->", reviewsHtml())
-  .replace(/<!--@PRICE:([a-z-]+)-->/g, (_, slug) => fromLabel(data.products.find((p) => p.slug === slug)))
-  .replace(/<!--@BTN:([^|]+)\|([^|]+)\|([^>]*)-->/g, (_, label, href, cls) => btn(label, href, cls));
-await writeFile(path.join(root, "index.html"), home);
-console.log(`built index, shop, ${data.products.length} product pages, ${pages.length} pages`);
+/* ------------------------------------------------------ department pages -- */
+function deptPage({ id, url, title, eyebrow, h1, lede, imgSlug, imgN, imgAlt, preset, makes, extra = "", description }) {
+  const items = listed.filter((p) => deptOf(p) === id);
+  const q = `/quote?type=${encodeURIComponent(preset)}`;
+  const body = `
+<header class="page-head page-head--split"><div class="wrap">
+  <div>
+    <p class="eyebrow">${eyebrow}</p>
+    <h1>${h1}</h1>
+    <p class="lede">${lede}</p>
+    <div class="btn-row" style="margin-top:28px">${btn("Request a quote", q)}${btn("Shop our creations", "/shop", "btn--ghost")}</div>
+  </div>
+  <div class="page-head__img"><img src="/assets/products/${imgSlug}/${imgN}.webp" alt="${esc(imgAlt)}" width="1400" height="1400" fetchpriority="high"></div>
+</div></header>
+<section class="section section--shell"><div class="wrap">
+  <div class="sec-head"><div><p class="eyebrow">What we make</p><h2>${makes.title}</h2></div><p>${makes.text}</p></div>
+  <div class="cards3">${makes.items.map(([h, t]) => `<div class="box" data-reveal><h3>${h}</h3><p>${t}</p></div>`).join("")}</div>
+</div></section>
+${extra}
+<section class="section"><div class="wrap">
+  <div class="sec-head"><div><p class="eyebrow">Start here</p><h2>${items.length ? "Ready to order" : "Made to order"}</h2></div>${items.length ? `<p>Order straight from the shop, or send a request for something made just for you.</p>` : ""}</div>
+  ${items.length ? `<div class="grid">${items.map((p, i) => card(p, i)).join("")}</div>` : `<div class="empty-dept"><p>Every piece here is made just for you, so there's nothing to pick off a shelf. Tell us what you have in mind and we'll take it from there.</p>${btn("Request a quote", q)}</div>`}
+</div></section>
+${quoteBand()}`;
+  return page({ url, title, description, key: id, body, og: `/assets/products/${imgSlug}/${imgN}.webp`, shop: items.length > 0 });
+}
+
+const deptPages = [
+  ["custom-creations.html", deptPage({
+    id: "custom", url: "/custom-creations", title: "Custom Creations: Personalized 3D Printed Gifts",
+    description: "Custom keychains, nameplates, personalized gifts and one-of-a-kind 3D printed creations in your name and colors, made in Adrian, Michigan.",
+    eyebrow: "Custom Creations", h1: "Made personal. <em>Made for you.</em>",
+    lede: "Custom keychains, nameplates, gifts and one-of-a-kind pieces in your name and your colors. If you can picture it, ask. You don't need to see it listed to request it.",
+    imgSlug: "custom-design", imgN: 2, imgAlt: "A one-of-a-kind green cactus holder on a tan tray", preset: "Custom creation or gift",
+    makes: { title: "Personal pieces, <em>any occasion</em>", text: "Small or sentimental, fun or practical, every custom creation is designed around you.", items: [
+      ["Keychains and tags", "Names, initials, logos and shapes, in the colors you choose."],
+      ["Nameplates and signs", "Desk plates, door signs and labels for the home, office or workshop."],
+      ["Gifts and special occasions", "Birthdays, weddings, holidays and thank-yous, made to mean something."],
+      ["Personalized accessories", "Holders, stands and everyday items with your touch on them."],
+      ["Custom colors", "Love something in the shop but want it in another color? Just ask."],
+      ["One-of-a-kind ideas", "Something nobody else has. Tell us the idea and we'll help shape it."],
+    ] },
+  })],
+  ["problem-solvers.html", deptPage({
+    id: "solve", url: "/problem-solvers", title: "Problem Solvers: Custom 3D Printed Replacement Parts",
+    description: "Replacement parts, brackets, mounts, adapters and hard-to-find plastic components, custom 3D printed in Adrian, Michigan. Send photos and measurements for a quote.",
+    eyebrow: "Problem Solvers", h1: "Broken, missing or <em>never made?</em>",
+    lede: "Replacement parts, brackets, mounts, adapters and hard-to-find plastic pieces, made to fit. Send a photo and a few measurements and we'll figure out the rest.",
+    imgSlug: "custom-design", imgN: 3, imgAlt: "Printed wall brackets in black and green", preset: "Replacement part or problem solver",
+    makes: { title: "Real fixes for <em>real things</em>", text: "Plastic parts break, get lost and go out of production. We can usually make a better one.", items: [
+      ["Replacement parts", "Clips, knobs, covers, caps and housings for appliances, furniture and gear."],
+      ["Brackets and mounts", "Hold it under the desk, on the wall or inside the cabinet, exactly where you want it."],
+      ["Adapters", "Make two things fit together that were never designed to."],
+      ["Specialty holders", "Custom holders and organizers sized to your tools, gear or space."],
+      ["Custom fittings", "Spacers, shims, plugs and fittings made to your measurements."],
+      ["Hard-to-find components", "Discontinued or impossible to buy? Send the old one or a photo."],
+    ] },
+    extra: `<section class="section"><div class="wrap split">
+  <div><p class="eyebrow">What to send</p><h2>Help us get it <em>right</em></h2><p class="lede">The more we can see, the faster we can quote. Don't worry if you don't have everything.</p>
+  <ul class="ticks"><li>Photos from a few angles, with a ruler or coin for scale</li><li>Measurements, even rough ones, of the part or the space it fits</li><li>The make and model of what it belongs to, if you know it</li><li>The broken part itself, if you'd like to mail it to us</li></ul>
+  ${btn("Request a quote", "/quote?type=" + encodeURIComponent("Replacement part or problem solver"))}</div>
+  <figure class="photo" data-reveal><img src="/assets/products/replacement-parts/1.webp" alt="A can cooler with a printed black lid and blue insert" width="1400" height="1400" loading="lazy"></figure>
+</div></section>`,
+  })],
+  ["design-prototyping.html", deptPage({
+    id: "proto", url: "/design-prototyping", title: "Design & Prototyping: CAD Design and 3D Printed Prototypes",
+    description: "Custom CAD design, product development, prototypes, functional testing, small-batch production and printing from your STL files, in Adrian, Michigan. No CAD experience needed.",
+    eyebrow: "Design &amp; Prototyping", h1: "From sketch to <em>prototype.</em>",
+    lede: "Custom CAD design, prototypes, testing and small-batch production. You don't need to know CAD or 3D printing to work with us. Bring a sketch, an idea, a broken part, measurements or an existing file, and we'll help figure out the rest.",
+    imgSlug: "custom-design", imgN: 1, imgAlt: "A Seawolf Cove printer building a purple wolf figure layer by layer", preset: "Design and prototyping",
+    makes: { title: "The technical side, <em>made approachable</em>", text: "For inventors, makers, small businesses and anyone with an idea worth testing.", items: [
+      ["Custom CAD design", "We turn your sketch, photos or measurements into a precise 3D model."],
+      ["Product development", "Shape an idea into something that works, looks right and can be made."],
+      ["Prototypes", "Hold your design in your hand, test it, and see what to change."],
+      ["Design modifications", "Adjust an existing model or part so it fits, works or lasts better."],
+      ["Functional testing and refinement", "Several test prints if that's what it takes to get it right."],
+      ["Small-batch production", "Once it's right, a short run of the finished piece."],
+    ] },
+    extra: `<section class="section"><div class="wrap split split--flip">
+  <div><p class="eyebrow">How a project works</p><h2>You bring the idea. <em>We do the rest.</em></h2>
+  <ol class="steps steps--light" style="margin-top:24px">
+    <li><div><strong>Share what you have</strong><span>A sketch, photos, measurements, a broken part or an STL file.</span></div></li>
+    <li><div><strong>We design and quote</strong><span>We model it in CAD, ask questions and send a clear price.</span></div></li>
+    <li><div><strong>Prototype and refine</strong><span>Test prints until it fits and works the way it should.</span></div></li>
+    <li><div><strong>Finish or produce</strong><span>One final piece or a small batch, checked and shipped.</span></div></li>
+  </ol>
+  <p style="margin-top:24px">Already have a file? We print customer STL files too.</p></div>
+  <figure class="photo" data-reveal><img src="/assets/products/print-my-stl/2.webp" alt="A small batch of the same clip printed in gray, black, red and white" width="1400" height="1400" loading="lazy"></figure>
+</div></section>`,
+  })],
+];
+
+/* ------------------------------------------------------- simple pages -- */
+const simpleHead = (eyebrow, h1, lede) => `<header class="page-head"><div class="wrap"><p class="eyebrow">${eyebrow}</p><h1>${h1}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</div></header>`;
+const prose = (html) => `<section class="section" style="padding-top:0"><div class="wrap"><div class="prose">${html}</div></div></section>`;
+const faqItem = (q, a) => `<details><summary>${q}</summary><p>${a}</p></details>`;
+
+const FAQ = [
+  ["Ordering", [
+    ["How do I order something from the shop?", "Choose your options, add it to your cart and check out. Payment is handled securely by Stripe, and you'll get a confirmation email with your order details."],
+    ["Do you take discount codes?", "Yes. If you have a code, enter it on the checkout page before you pay."],
+    ["Will colors match the photos exactly?", "Very close, but colors can vary a little between screens and filament batches."],
+  ]],
+  ["Custom projects and quotes", [
+    ["Do I need to know CAD or 3D printing?", "Not at all. Bring a sketch, an idea, a broken part, measurements or an existing file, and we'll help figure out the rest."],
+    ["How does a custom quote work?", "Send a request with as much detail as you have. We'll reply with any questions, work out the design and send you a quote. Nothing is made or charged until you approve it."],
+    ["What can I send you?", "Photos, sketches, measurements, STL or other 3D files, or the broken part itself. Photos with a ruler or coin for scale are a big help."],
+    ["Can you make more than one?", "Yes. We do one-of-a-kind pieces and small-batch production runs."],
+    ["Are my ideas kept private?", "Yes. Your designs and ideas are used only for your project and never shared."],
+  ]],
+  ["Materials and care", [
+    ["What are your pieces made of?", "Most pieces are PLA, a plant-based plastic that comes in lots of colors. We also print in PETG for strength and heat resistance, and TPU for flexible parts."],
+    ["What are the fine lines on the surface?", "Layer lines. 3D printing builds each piece one thin layer at a time, and these lines are a normal part of the process. They don't affect how anything works."],
+    ["Can it go in the dishwasher or a hot car?", "Please don't. PLA can soften with high heat, so keep it out of dishwashers and very hot places."],
+  ]],
+  ["Shipping and returns", [
+    ["Where do you ship?", `Everything ships from ${esc(data.shop.town)} to addresses in the United States. See <a href="/shipping-returns">Shipping and Returns</a> for details.`],
+    ["Can I return something?", `Shop items can be returned within 30 days. Read the full <a href="/shipping-returns">returns policy</a>.`],
+  ]],
+];
+
+const simplePages = [
+  ["quote.html", page({ url: "/quote", title: "Request a Custom Quote", description: "Request a quote for custom 3D printing in Adrian, Michigan: personalized gifts, replacement parts, CAD design, prototypes or printing your STL file.",
+    body: `${simpleHead("Request a custom quote", "Bring us your <em>idea.</em>", "Tell us what you have in mind. You don't need to know anything technical: a description, a photo or a rough measurement is a great start.")}
+<section class="section" style="padding-top:0"><div class="wrap split" style="align-items:start">
+  <div>${quoteForm()}</div>
+  <div>
+    <h2 style="font-size:var(--sc-text-2xl)">What happens next</h2>
+    <ol class="steps steps--light" style="margin:22px 0 32px">
+      <li><div><strong>We read your request</strong><span>Every request is read by the person who'll design it.</span></div></li>
+      <li><div><strong>We ask any questions</strong><span>Sometimes we need a photo, a measurement or a little more detail.</span></div></li>
+      <li><div><strong>You get a quote</strong><span>A clear price and timeline for your project.</span></div></li>
+      <li><div><strong>You approve it</strong><span>Nothing is made or charged until you say yes.</span></div></li>
+      <li><div><strong>We make it and ship it</strong><span>We'll keep you updated from production to delivery.</span></div></li>
+    </ol>
+    <figure class="photo"><img src="/assets/products/custom-design/3.webp" alt="Printed wall brackets in black and green" width="1400" height="1400" loading="lazy"></figure>
+  </div>
+</div></section>` })],
+
+  ["about.html", page({ url: "/about", key: "about", title: "About Us", description: `Seawolf Cove is a small creative 3D printing business in ${data.shop.town}: everyday creations, custom pieces, problem solvers and prototypes.`,
+    body: `<header class="page-head page-head--split"><div class="wrap">
+  <div><p class="eyebrow">About Seawolf Cove</p><h1>A creative business <em>that makes things.</em></h1>
+  <p class="lede">Sometimes those things are fun. Sometimes they're practical. Sometimes they're highly technical. But they all start with an idea.</p></div>
+  <div class="page-head__img"><img src="/assets/products/custom-design/1.webp" alt="A Seawolf Cove printer building a purple wolf figure" width="1400" height="1400"></div>
+</div></header>
+${prose(`<p>Seawolf Cove is a small, Michigan-based studio run by ${esc(data.shop.owner)} in ${esc(data.shop.town)}. We design and 3D print useful, clever and occasionally downright nerdy things that make everyday life a little easier, and we make custom pieces for people who can't find what they need anywhere else.</p>
+<p>You can buy something we've already created, ask us to make something personal, bring us a problem that needs solving, or bring us an idea that needs to become reality. Someone looking for a personalized keychain is just as welcome here as someone who needs a custom-engineered replacement part.</p>
+<h2>How we work</h2>
+<p>Every product starts with an idea, gets designed and tested in-house, and is printed to order on our own printers. We care about making things that aren't just nice to look at, but are actually useful, durable and worth having.</p>
+<p class="foot__tag" style="color:var(--sc-teal-deep);font-size:1.5rem">Make useful things. Solve problems. Keep creating.</p>
+<h2>About the layer lines</h2>
+<p>Look closely at anything we make and you'll see fine horizontal lines. That's each layer of the print, laid down one pass at a time. It's a normal part of 3D printing, and it's how you know it was made here.</p>
+${data.products.some((p) => p.credit) ? `<h2>Credited designers</h2><p>A few pieces are printed from designs by independent designers, used under their license and credited on each product page.</p><ul>${data.products.filter((p) => p.credit).map((p) => `<li><a href="/product/${p.slug}">${esc(p.name)}</a>: ${p.creditUrl ? `<a href="${esc(p.creditUrl)}" rel="noopener">${esc(p.credit)}</a>` : esc(p.credit)}</li>`).join("")}</ul>` : ""}
+<div class="btn-row" style="margin-top:32px">${btn("Shop our creations", "/shop")}${btn("Bring us your idea", "/quote", "btn--ghost")}</div>`)}` })],
+
+  ["contact.html", page({ url: "/contact", title: "Contact", description: `Contact Seawolf Cove, a custom 3D printing studio in ${data.shop.town}.`,
+    body: `${simpleHead("Contact", "Say <em>hello.</em>", "Questions about an order, a product or an idea? We'd love to hear from you.")}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="cards3">
+  <div class="box"><div class="why__icon">${I.mail}</div><h3>Email</h3><p>The best way to reach us. We read every message and reply by email.</p><p><a href="mailto:${EMAIL}">${EMAIL}</a></p></div>
+  <div class="box"><div class="why__icon">${I.wrench}</div><h3>Custom projects</h3><p>For custom pieces, replacement parts and prototypes, the quote form gets us everything we need.</p><p><a class="link-arrow" href="/quote">Request a quote</a></p></div>
+  <div class="box"><div class="why__icon">${I.pin}</div><h3>Where we are</h3><p>Our workshop is in ${esc(data.shop.town)}. We sell online and ship across the United States.</p><p><a class="link-arrow" href="/shipping-returns">Shipping and returns</a></p></div>
+</div></div></section>` })],
+
+  ["faq.html", page({ url: "/faq", title: "FAQ", description: "Answers about ordering, custom quotes, materials, care, shipping and returns at Seawolf Cove.",
+    jsonld: [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.flatMap(([, qs]) => qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } }))) }],
+    body: `${simpleHead("Questions", "Frequently asked <em>questions</em>", `Can't find your answer? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.`)}
+<section class="section" style="padding-top:0"><div class="narrow faq">
+${FAQ.map(([h, qs]) => `<h2>${h}</h2>${qs.map(([q, a]) => faqItem(q, a)).join("")}`).join("\n")}
+</div></section>` })],
+
+  ["shipping-returns.html", page({ url: "/shipping-returns", title: "Shipping and Returns", description: "Shipping, processing times and returns for Seawolf Cove orders, shipped from Adrian, Michigan.",
+    body: `${simpleHead("Policies", "Shipping and <em>returns</em>", "")}
+${prose(`<h2>Shipping</h2>
+<ul><li>Orders ship from our workshop in ${esc(data.shop.town)}.</li><li>We currently ship to addresses in the United States.</li><li>Shipping is calculated at checkout before you pay.</li><li>Most pieces are printed to order and ship within a few business days. Custom projects follow the timeline in your approved quote.</li><li>You'll get an email when your order is confirmed.</li></ul>
+<h2>Returns and exchanges</h2>
+<ul><li>Shop items can be returned or exchanged within 30 days of delivery.</li><li>Items must come back unused and in their original condition.</li><li>Return shipping is paid by the buyer.</li><li>To start a return, email <a href="mailto:${EMAIL}">${EMAIL}</a> with your order details.</li></ul>
+<h2>Custom and personalized orders</h2>
+<p>Custom and personalized pieces are made to your specifications, so they can't be resold. If something isn't right with a custom order, email us and we'll work with you to make it right.</p>
+<h2>Damaged or wrong item?</h2>
+<p>If your order arrives damaged or isn't what you ordered, email <a href="mailto:${EMAIL}">${EMAIL}</a> with a photo and we'll make it right.</p>`)}` })],
+
+  ["privacy.html", page({ url: "/privacy", title: "Privacy Policy", description: "How Seawolf Cove collects, uses and protects your information.",
+    body: `${simpleHead("Policies", "Privacy <em>policy</em>", `Last updated ${longDate(TODAY)}.`)}
+${prose(`<p>Seawolf Cove ("we", "us") respects your privacy. This policy explains what we collect when you use seawolfcove.com and how we use it.</p>
+<h2>What we collect</h2>
+<ul><li><strong>Orders.</strong> Your name, email, shipping address and order details, so we can make and ship your order.</li><li><strong>Payments.</strong> Payments are processed by Stripe. Your card details go directly to Stripe and never touch our site or our records.</li><li><strong>Quote requests.</strong> The details, files and contact information you send us about a custom project.</li><li><strong>Your cart.</strong> Your cart is saved in your own browser so it's still there when you come back.</li><li><strong>Analytics.</strong> We use Google Analytics, which sets cookies, to count visits and see which pages are useful. It doesn't tell us who you are. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>.</li></ul>
+<h2>How we use it</h2>
+<p>We use your information only to fill and ship orders, answer questions, prepare quotes, send order updates and improve the site. We never sell your information or share it with anyone except the services needed to run the shop, such as Stripe for payments and shipping carriers for delivery.</p>
+<h2>Your designs and ideas</h2>
+<p>Ideas, photos and files you send for a custom project are used only for that project and are never shared or sold.</p>
+<h2>Your choices</h2>
+<p>You can ask us to see, correct or delete the information we hold about you at any time by emailing <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
+
+  ["terms.html", page({ url: "/terms", title: "Terms and Conditions", description: "Terms and conditions for shopping and custom orders at Seawolf Cove.",
+    body: `${simpleHead("Policies", "Terms and <em>conditions</em>", `Last updated ${longDate(TODAY)}.`)}
+${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop, or work with Seawolf Cove on a custom project. By placing an order you agree to them.</p>
+<h2>Products and pricing</h2>
+<p>Prices are in US dollars. We do our best to show every product accurately, but colors can vary slightly between screens and filament batches, and 3D printed pieces show fine layer lines as a normal part of the process.</p>
+<h2>Orders and payment</h2>
+<p>Payment is taken securely through Stripe when you check out. We may cancel and refund an order if an item can't be made or a price was shown in error.</p>
+<h2>Custom projects and quotes</h2>
+<p>Custom work begins with a quote. A quote is not an order: nothing is made or charged until you approve it. Once approved and paid, the quote becomes your order and follows the timeline we agreed. You confirm you have the right to use any designs, images, logos or files you send us.</p>
+<h2>Shipping and returns</h2>
+<p>Shipping and returns are covered in our <a href="/shipping-returns">Shipping and Returns</a> policy.</p>
+<h2>Use and care</h2>
+<p>Our products are made for everyday household use. Follow the care notes on each product, keep PLA pieces away from high heat, and don't use any item for a purpose it wasn't designed for.</p>
+<h2>Designs and content</h2>
+<p>Seawolf Cove designs, photos and site content belong to Seawolf Cove. Designs printed under license from independent designers are credited on their product pages.</p>
+<h2>Contact</h2>
+<p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
+
+  ["success.html", page({ url: "/success", title: "Thank You", description: "Your Seawolf Cove order is in.", noindex: true,
+    body: `${simpleHead("Order confirmed", "Thank <em>you!</em>", "Your order is in and a confirmation is on its way to your email. We'll print it, check it and ship it from Michigan. If you ordered custom work, we'll be in touch about the details.")}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="btn-row">${btn("Keep shopping", "/shop")}${btn("Back to home", "/", "btn--ghost")}</div></div></section>
+<script>try{localStorage.removeItem("swc-bag-v1")}catch(e){}</script>` })],
+];
+
+/* ---------------------------------------------------------------- write -- */
+await mkdir(path.join(root, "product"), { recursive: true });
+const known = new Set(data.products.map((p) => `${p.slug}.html`));
+for (const f of await readdir(path.join(root, "product"))) if (f.endsWith(".html") && !known.has(f)) await unlink(path.join(root, "product", f));
+for (const p of data.products) await writeFile(path.join(root, "product", `${p.slug}.html`), productPage(p));
+
+const files = [
+  ["index.html", page({ url: "/", key: "home", title: `Seawolf Cove | Custom 3D Printing in ${data.shop.town}`, description: "Everyday creations, personalized gifts, replacement parts and prototypes, designed and 3D printed in Adrian, Michigan. Shop our creations or bring us your idea.", body: homeBody, shop: true })],
+  ["shop.html", page({ url: "/shop", key: "shop", title: "Shop Our Creations", description: "Shop 3D printed organizers, household helpers, easy-grip tools and more, designed and printed to order in Adrian, Michigan. Secure checkout.", body: shopBody, shop: true })],
+  ...deptPages, ...simplePages,
+];
+for (const [f, html] of files) await writeFile(path.join(root, f), html);
+
+const urls = [...files.filter(([f]) => f !== "success.html").map(([f]) => f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")), ...listed.map((p) => `/product/${p.slug}`)];
+await writeFile(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /success\n\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log(`built ${files.length} pages, ${data.products.length} product pages, sitemap with ${urls.length} URLs`);

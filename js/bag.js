@@ -109,7 +109,7 @@
           <div class="bag__qty"><button type="button" data-act="dec" aria-label="One fewer ${esc(p.name)}">&minus;</button><span>${l.qty}</span><button type="button" data-act="inc" aria-label="One more ${esc(p.name)}">+</button></div>
           <button type="button" class="bag__remove" data-act="rm">Remove</button></div>
         <div class="bag__price">${money(each * l.qty)}</div></li>`;
-    }).join("") || `<li class="bag__empty">Your bag is empty. The cove is full of useful things.</li>`;
+    }).join("") || `<li class="bag__empty">Your cart is empty. The cove is full of useful things.</li>`;
     totalEl.textContent = money(total);
     checkoutBtn.disabled = lines().length === 0;
   }

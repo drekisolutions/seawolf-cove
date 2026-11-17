@@ -10,17 +10,18 @@
     const chips = [...document.querySelectorAll("[data-filter]")];
     const sort = document.querySelector("[data-sort]");
     const status = document.querySelector("[data-grid-status]");
-    const apply = (cat) => {
-      chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.filter === cat)));
+    const apply = (f) => {
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.filter === f)));
+      const [kind, val] = f.split(":");
       let n = 0;
-      cards.forEach((c) => { const on = cat === "all" || c.dataset.cat === cat; c.hidden = !on; if (on) n++; });
+      cards.forEach((c) => { const on = f === "all" || (kind === "c" ? c.dataset.cat === val : c.dataset.dept === val); c.hidden = !on; if (on) n++; });
       if (status) status.textContent = `${n} ${n === 1 ? "item" : "items"}`;
       const url = new URL(location.href);
-      if (cat === "all") url.searchParams.delete("c"); else url.searchParams.set("c", cat);
+      if (f === "all") url.searchParams.delete("f"); else url.searchParams.set("f", f);
       history.replaceState(null, "", url);
     };
     chips.forEach((c) => c.addEventListener("click", () => apply(c.dataset.filter)));
-    const start = new URLSearchParams(location.search).get("c");
+    const start = new URLSearchParams(location.search).get("f");
     apply(chips.some((c) => c.dataset.filter === start) ? start : "all");
     if (sort) sort.addEventListener("change", () => {
       const v = sort.value;
@@ -37,6 +38,23 @@
     }
   }
 
+  /* ---------------------------------------- featured cards: quick add -- */
+  if (Bag) document.querySelectorAll("[data-quick]").forEach((card) => {
+    const slug = card.dataset.quick;
+    const priceEl = card.querySelector("[data-price]");
+    const msg = card.querySelector(".feat__msg");
+    const chosen = () => Object.fromEntries([...card.querySelectorAll("select")].map((s) => [s.name, s.value]));
+    const update = () => { const p = Bag.product(slug); if (!p) return; const a = Bag.price(p, chosen()); priceEl.textContent = a ? Bag.money(a) : priceEl.dataset.from; };
+    card.addEventListener("change", update);
+    Bag.ready.then(update);
+    card.querySelector("[data-quick-add]").addEventListener("click", () => {
+      if (!Bag.product(slug)) return;
+      Bag.add(slug, chosen(), 1);
+      msg.textContent = "Added to your cart.";
+      Bag.open();
+    });
+  });
+
   /* ------------------------------------------------------- product page -- */
   const pdp = document.querySelector("[data-pdp]");
   if (pdp && Bag) {
@@ -46,8 +64,6 @@
       pdp.querySelectorAll(".pdp__thumbs button").forEach((x) => x.setAttribute("aria-current", "false"));
       b.setAttribute("aria-current", "true");
       main.src = b.dataset.full; main.alt = b.dataset.alt;
-      const pr = main.closest(".print");
-      if (pr) { pr.removeAttribute("data-done"); pr.style.setProperty("--print", 1); }
     }));
 
     const priceEl = pdp.querySelector("[data-price]");
@@ -75,7 +91,7 @@
         return;
       }
       Bag.add(slug, opts, qty);
-      msg.textContent = `Added to your bag.`;
+      msg.textContent = `Added to your cart.`;
       if (thenOpen) Bag.open();
     };
     pdp.querySelector("[data-add]").addEventListener("click", () => add(true));

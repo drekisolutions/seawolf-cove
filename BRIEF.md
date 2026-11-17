@@ -1,4 +1,8 @@
-# Seawolf Cove: brief (v2, orca rebrand)
+# Seawolf Cove: brief
+
+> **Superseded on 2026-11-17.** The current brief is the client's own `SeaWolf_Cove_Website_Vision_and_Development_Brief.pdf` (in `Clients/Seawolf Cove/`), with brand kit v2. See HANDOFF.md for how v3 follows it. The v2 brief below is kept as history.
+
+## v2 (orca rebrand)
 
 Interviewed 2026-10-03. The answers below are the owner's choices from that session. Where a topic was not asked directly, the line is marked **authored** and follows from those choices and the new brand kit.
 

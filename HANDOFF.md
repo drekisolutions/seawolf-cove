@@ -1,20 +1,31 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-10-04)
+## Latest (2026-11-17): v3, built from the client's vision brief
+
+The site was rebuilt from `SeaWolf_Cove_Website_Vision_and_Development_Brief.pdf` (in `Clients/Seawolf Cove/`) and brand kit v2 (`Clients/Seawolf Cove/brand-kit-v2/`).
+
+- **Look:** warm cream, sand and driftwood with navy and teal, Fraunces and Figtree. Real product photos only. The dark orca v2 look and the scroll engine are retired.
+- **Four departments**, as the brief asks: Home & Everyday, Custom Creations, Problem Solvers, Design & Prototyping. Each has its own page; the shop filters by them.
+- **Home page** follows the brief section by section: hero ("A Little Creativity Goes a Long Way."), the four doors, Featured Creations with options and Add to Cart (set by `featured` in `products.json`), the quote band, Behind the Creations, Why SeaWolf Cove, real reviews, and the footer with every link the brief lists.
+- **Quote page** collects every field in the brief (contact, project type, idea, what they can send, measurements, quantity, material, colour, date). Until the online database is built it opens the visitor's email app addressed to info@seawolfcove.com.
+- **Etsy removed everywhere:** no links, no attribution, no sync. The flyer images were dropped from the custom products.
+- **Clean URLs** (`/shop`, `/product/<slug>`), a sitemap with 26 URLs, robots.txt, Store, Product, Breadcrumb and FAQ structured data, Michigan local signals.
+- **Next phases:** the online database (quotes with uploads, orders from Stripe, customer accounts with email sign-in links, quote approval, order status, product reviews), then the dashboard reskin and live sync.
+
+**Needs Brea or the owner:**
+1. Create the **info@seawolfcove.com** mailbox. The quote and contact pages depend on it.
+2. Stripe key (below). Checkout says "being set up" until then.
+3. Review the draft Shipping and Returns (30-day returns), Privacy and Terms pages.
+4. Workshop and people photos for Behind the Creations and About, and a vector logo.
+
+## Earlier (2026-10-04)
 
 - **Domain: seawolfcove.com is bought** (Vercel, 2026-10-04, $11.25 a year, auto-renew on, registrant Brea Moser). It is attached to the Vercel project; `www.seawolfcove.com` redirects (308) to the apex. `SITE_URL` is set to `https://seawolfcove.com` for production.
 - **v2 is live.** The orca rebrand is on `main` and deployed at https://seawolfcove.com (also https://seawolf-cove.vercel.app).
 - **Hero** now says both things: her own product line and custom work ("Made here. Made for you."), with Shop the products first and Request a quote second.
 - **Google Analytics 4 is live.** The measurement ID is `G-3VJBD40M9M`, owned by dreki.solutions@gmail.com, in the account "Seawolf Cove", property "Seawolf Cove website". Every page loads the tag. The bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead`.
 - **Privacy note** in every footer. It covers Stripe, order data, the quote form and the bag, and adds the Google Analytics and opt-out sentence only when `GA4_ID` is set.
-- **Etsy sync (built, waiting on an Etsy API key).** `tools/etsy-sync.mjs` plus `.github/workflows/etsy-sync.yml` run every 3 hours (or by hand from GitHub > Actions > Etsy sync > Run workflow).
-  - **New active listing:** becomes a product. It gets name, price, variation options and prices, description, photos (downloaded and resized) and category from the Etsy shop section. A new section becomes a new shop filter.
-  - **Deactivated or sold-out listing:** hidden on the site. Its page stays up but says it isn't available, and checkout refuses it. It comes back automatically when the listing is active again.
-  - **Never touched:** products already on the site, so hand-edited copy and prices stay. If Etsy's price differs, the run log reports it.
-  - **Not imported:** custom-work listings (the Custom section), and listings whose variation prices can't be read. Both are listed in the run log.
-  - **New products' copy:** taken straight from Etsy (first phrase of the title, opening paragraphs of the description). Tidy it in `data/products.json` any time; the sync won't overwrite it.
-  - **To switch it on:** register an app at etsy.com/developers/register (personal access to read the shop is enough), then add `ETSY_API_KEY` (keystring) and `ETSY_SHARED_SECRET` as repository secrets in GitHub (Settings > Secrets and variables > Actions). Until then the workflow runs and skips with a notice.
-  - **Offline test:** `node lab/make-etsy-fixture.mjs && node tools/etsy-sync.mjs --fixture lab/etsy-fixture.json --dry-run`.
+- **Etsy sync: removed on 2026-11-17** (client is leaving Etsy and the other marketplaces).
 - **Analytics only on the live site.** The GA4 tag now loads only on seawolfcove.com, www and seawolf-cove.vercel.app, so local previews and automated checks don't add fake visits. Test runs on 2026-10-03 and 2026-10-04 before this change sent some localhost page views; filter `hostname = localhost` in GA4 if they show up.
 - **`lab/run/`** (harness screenshots) is no longer tracked. The files are still in git history on purpose; we chose not to rewrite it.
 - **Business dashboard** for Brea lives beside this repo in `Clients/Seawolf Cove/dashboard/` (not a git repo). See its README.
@@ -28,7 +39,7 @@
 4. The Stripe variables below are still not set on Vercel.
 
 
-## v2: orca rebrand (2026-10-03, merged to `main` and live)
+## v2: orca rebrand (2026-10-03, replaced by v3)
 
 The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal palette, Big Shoulders Display, Public Sans and IBM Plex Mono). The home page was rebuilt around custom work: one job travels through the shop's five steps (share, quote, design, print, ship), with a work-order ticket as the navigation that gets stamped as you go.
 
@@ -39,7 +50,7 @@ The whole site moved to the new brand kit (orca emblem, Abyss and Cove Teal pale
 - **Deploying:** review at `npm run dev`, then push `main`. Vercel deploys on push.
 - **Brand assets needed:** the kit's logo files are small (lockup 630px, emblem 240px) with a solid dark background. They are fine on the dark site, but a transparent or vector logo would be sharper.
 
-Everything below describes v1 and still applies to checkout, products and hosting.
+Everything below describes v1. Hosting and checkout still work this way; the page details are history.
 
 
 Prepared 2026-10-03 by Dreki Solutions.
@@ -114,13 +125,9 @@ Prepared 2026-10-03 by Dreki Solutions.
 
 ## Making changes
 
-- **Google Analytics:** `GA4_ID` at the top of `tools/build-pages.mjs` (currently `G-3VJBD40M9M`). After changing it, run `npm run pages`, commit, push. Every page gets the tag, and the bag, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead` events. With the ID empty, the site builds without analytics.
-- **Products or prices:** edit `data/products.json`, run `npm run pages`, commit, push.
-- **Home page copy:** edit `src/index.html`, run `npm run pages`.
-- **Other page templates:** edit `tools/build-pages.mjs`.
-- **New product photos:** add Etsy image refs to `products.json`, then run `npm run images`.
-- **Local preview:** run `npm run dev` and open http://localhost:4600. Copy `.env.example` to `.env` with a test key to try checkout.
-- **Re-checking the design after changes:**
-  - `node ~/.claude/skills/scroll-craft/scripts/shoot.mjs --url http://localhost:4600 --out lab/shots` (add `--width 390 --height 844` or `--reduced-motion`);
-  - `node lab/interact.mjs` for the bag, checkout, mobile menu and broken-image checks.
-- **Do not edit** `scrollcraft.js` or `scrollcraft.css`. They are the engine. All custom behaviour lives in `js/` and `css/`.
+- **Google Analytics:** `GA4_ID` at the top of `tools/build-pages.mjs` (currently `G-3VJBD40M9M`). Every page gets the tag on the live hosts only; the cart, checkout and quote form send `add_to_cart`, `begin_checkout` and `generate_lead`.
+- **Products, prices, featured items, reviews:** edit `data/products.json`, run `npm run pages`, commit, push.
+- **Page copy and templates (home page included):** edit `tools/build-pages.mjs`, run `npm run pages`.
+- **Colours and type:** `css/tokens.css` (brand kit v2). Components: `css/site.css`.
+- **New product photos:** add `<n>.webp` and `<n>-s.webp` (small) under `assets/products/<slug>/` and list them in the product's `images` with alt text.
+- **Local preview:** `npm run dev`, then http://localhost:4600.

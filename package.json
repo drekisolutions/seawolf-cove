@@ -2,10 +2,11 @@
   "name": "seawolf-cove",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.10" },
+  "engines": {
+    "node": ">=20.10"
+  },
   "scripts": {
     "pages": "node tools/build-pages.mjs",
-    "dev": "node server.mjs",
-    "images": "node tools/fetch-images.mjs"
+    "dev": "node server.mjs"
   }
 }

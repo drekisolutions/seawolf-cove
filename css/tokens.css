@@ -1,0 +1,63 @@
+/* Seawolf Cove brand tokens, v2 (2026-11-17).
+   Shared by the website, the dashboard and anything printed. Change a value here first.
+   Fonts (Google Fonts, free for commercial use):
+   https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,50..100&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@500&display=swap */
+
+:root {
+  /* Core brand: kept from the logo */
+  --sc-abyss: #010B15;      /* the logo's ground; badge discs, deepest dark */
+  --sc-navy: #102438;       /* Deep Navy: text, headers, footer, dark bands */
+  --sc-teal: #2E8A8A;       /* SeaWolf Teal: large type (24px+), waves, icons, accents */
+  --sc-teal-deep: #1F6B6E;  /* Deep Teal: links, buttons, small teal text on light */
+  --sc-surf: #4FB0AC;       /* Surf: teal text and links on navy */
+  --sc-white: #FFFFFF;
+
+  /* Warm house: new in v2 */
+  --sc-cream: #F6EFE3;      /* Warm Cream: the main page ground */
+  --sc-shell: #FBF8F2;      /* Shell: cards, forms, alternate sections */
+  --sc-sand: #ECE2D0;       /* Sand: quiet panels, image mats, hover */
+  --sc-pebble: #E3DACB;     /* Pebble: borders and dividers */
+  --sc-wood: #C9A27A;       /* Driftwood: light wood accents, tags, illustration */
+  --sc-wood-deep: #8B6A4A;  /* Walnut: wood details, icons, 24px+ text only */
+  --sc-gray: #6F675F;       /* Warm Gray: captions and secondary text */
+  --sc-gray-soft: #A39A8F;  /* Soft Gray: muted text on navy, disabled states */
+
+  /* Status */
+  --sc-ok: #2F7A4F;
+  --sc-warn: #A0661A;
+  --sc-bad: #A63B32;
+
+  /* Type */
+  --sc-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --sc-font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --sc-font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  /* Type scale (1.25) */
+  --sc-text-xs: 0.8rem;
+  --sc-text-sm: 0.9rem;
+  --sc-text-md: 1.0625rem;
+  --sc-text-lg: 1.3rem;
+  --sc-text-xl: 1.65rem;
+  --sc-text-2xl: 2.1rem;
+  --sc-text-3xl: clamp(2.3rem, 4.2vw, 3.2rem);
+  --sc-text-hero: clamp(2.6rem, 6vw, 4.6rem);
+
+  /* Shape and depth */
+  --sc-radius-sm: 8px;
+  --sc-radius: 14px;
+  --sc-radius-lg: 22px;
+  --sc-radius-pill: 999px;
+  --sc-shadow: 0 1px 2px rgba(16, 36, 56, .06), 0 8px 24px rgba(16, 36, 56, .08);
+  --sc-shadow-lift: 0 2px 4px rgba(16, 36, 56, .06), 0 18px 40px rgba(16, 36, 56, .14);
+
+  /* Space (4px base) */
+  --sc-space-1: 4px;
+  --sc-space-2: 8px;
+  --sc-space-3: 12px;
+  --sc-space-4: 16px;
+  --sc-space-5: 24px;
+  --sc-space-6: 32px;
+  --sc-space-7: 48px;
+  --sc-space-8: 72px;
+  --sc-space-9: 112px;
+}
