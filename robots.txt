@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /success
+Disallow: /approve
+Disallow: /account
 
 Sitemap: https://seawolfcove.com/sitemap.xml

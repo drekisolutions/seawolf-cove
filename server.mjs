@@ -1,4 +1,4 @@
-// Local dev server: static files plus POST /api/checkout.
+// Local dev server: static files, POST /api/checkout and the web-style API routes in api/.
 //   node server.mjs            (reads .env if present, port 4600)
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -16,6 +16,12 @@ if (existsSync(path.join(root, ".env"))) {
 }
 
 const { createCheckoutSession } = await import("./lib/checkout.mjs");
+const ROUTES = {
+  "/api/quote": await import("./lib/quote.mjs"),
+  "/api/approve": await import("./lib/approve.mjs"),
+  "/api/stripe-webhook": await import("./lib/webhook.mjs"),
+  "/api/reviews": await import("./lib/reviews.mjs"),
+};
 const PORT = Number(process.env.PORT || 4600);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -34,6 +40,17 @@ http.createServer(async (req, res) => {
     const { status, json } = await createCheckoutSession(body);
     res.writeHead(status, { "Content-Type": "application/json" });
     return res.end(JSON.stringify(json));
+  }
+  const mod = ROUTES[url.pathname];
+  if (mod) {
+    const fn = mod[req.method];
+    if (!fn) { res.writeHead(405); return res.end(); }
+    const chunks = [];
+    if (req.method !== "GET" && req.method !== "HEAD") for await (const c of req) chunks.push(c);
+    const request = new Request(url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+    const out = await fn(request).catch((e) => { console.error(e); return new Response('{"error":"server error"}', { status: 500 }); });
+    res.writeHead(out.status, Object.fromEntries(out.headers));
+    return res.end(Buffer.from(await out.arrayBuffer()));
   }
   let p = decodeURIComponent(url.pathname);
   if (PRIVATE.test(p)) { res.writeHead(404); return res.end("Not found"); }

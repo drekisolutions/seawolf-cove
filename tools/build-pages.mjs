@@ -18,6 +18,10 @@ const longDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { 
 
 // Google Analytics 4 measurement ID. Leave empty to build without analytics.
 const GA4_ID = "G-3VJBD40M9M";
+// Public Supabase settings for the account page. The publishable key is meant to be in the
+// browser; row level security limits it to each customer's own records.
+const SUPABASE_URL = "https://gkzhdrihqnfhfwltkowe.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uFL6Vi0qnSTSMBn0TI5Yug_DTmVz-2P";
 if (GA4_ID && !/^G-[A-Z0-9]+$/.test(GA4_ID)) throw new Error(`GA4_ID "${GA4_ID}" doesn't look like a measurement ID`);
 // Only the live site reports; local previews and automated checks never load the tag.
 const ga4 = GA4_ID ? `<script>if(/(^|\\.)seawolfcove\\.com$|^seawolf-cove\\.vercel\\.app$/.test(location.hostname)){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config","${GA4_ID}");}</script>\n` : "";
@@ -42,6 +46,8 @@ const fromLabel = (p) => { const r = priceRange(p); return r.min === r.max ? mon
 /* ------------------------------------------------------------- icons -- */
 const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
+  upload: svg('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'),
   cart: svg('<path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 2),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>', 2),
@@ -121,6 +127,7 @@ function nav(current) {
     </ul></nav>
     <div class="bar__tools">
       ${btn("Request a quote", "/quote", "btn--sm bar__cta")}
+      <a class="icon-btn" href="/account" aria-label="Your account">${I.user}</a>
       <button class="icon-btn" type="button" data-bag-open aria-label="Open cart">${I.cart}<span class="bag-count" data-n="0">0</span></button>
       <button class="icon-btn bar__menu" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu">${I.menu}</button>
     </div>
@@ -132,6 +139,7 @@ function nav(current) {
     ${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("\n    ")}
     <li><a href="/contact">Contact</a></li>
     <li><a href="/faq">FAQ</a></li>
+    <li><a href="/account">Your account</a></li>
   </ul>
   ${btn("Request a custom quote", "/quote", "btn--block")}
   <p class="sheet__small">${esc(data.shop.tagline)} Made in ${esc(data.shop.town)}.</p>
@@ -167,7 +175,7 @@ function foot() {
       </div>
       <div class="foot__cols">
         ${col("Shop", [["/shop", "Shop"], ["/custom-creations", "Custom Orders"], ["/problem-solvers", "Problem Solvers"], ["/design-prototyping", "Design &amp; Prototyping"]])}
-        ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/faq", "FAQ"]])}
+        ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/faq", "FAQ"], ["/account", "Your Account"]])}
         ${col("Policies", [["/shipping-returns", "Shipping and Returns"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"]])}
       </div>
     </div>
@@ -184,7 +192,7 @@ ${extra}
 </html>
 `;
 
-function page({ url, title, description, key = "", body, og, jsonld, noindex, shop = false }) {
+function page({ url, title, description, key = "", body, og, jsonld, noindex, shop = false, extra = "" }) {
   return `${head({ title, description, url, og, jsonld, noindex })}
 ${nav(key)}
 <main id="main">
@@ -192,7 +200,7 @@ ${body}
 </main>
 ${bag()}
 ${foot()}
-${scripts(shop ? '<script src="/js/shop.js"></script>' : "")}`;
+${scripts((shop ? '<script src="/js/shop.js"></script>' : "") + extra)}`;
 }
 
 /* ------------------------------------------------------------- cards -- */
@@ -234,9 +242,22 @@ function reviews(limit = 3) {
   }).join("\n    ");
 }
 
+/* -------------------------------------------------------- review form -- */
+const reviewForm = (slug) => `<form class="form revs__form" data-review="${slug}">
+  <h3>Write a review</h3>
+  <fieldset class="rate"><legend>Your rating <span class="req" aria-hidden="true">*</span></legend>
+    <div class="rate__stars">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="r${n}-${slug}" name="rating" value="${n}" required><label for="r${n}-${slug}" title="${n} star${n > 1 ? "s" : ""}">★<span class="sr">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}</div></fieldset>
+  <div class="field"><label for="rv-name-${slug}">Name <span class="req" aria-hidden="true">*</span></label><input id="rv-name-${slug}" name="name" autocomplete="given-name" required maxlength="80"></div>
+  <div class="field"><label for="rv-email-${slug}">Email <span class="muted">(not shown)</span></label><input id="rv-email-${slug}" name="email" type="email" autocomplete="email"></div>
+  <div class="field"><label for="rv-body-${slug}">Your review <span class="req" aria-hidden="true">*</span></label><textarea id="rv-body-${slug}" name="body" required minlength="10" maxlength="3000"></textarea></div>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <button class="btn" type="submit">Send review</button>
+  <p class="form__status" role="status" aria-live="polite"></p>
+</form>`;
+
 /* --------------------------------------------------------- quote form -- */
-// Every field the brief lists. Until the online database is connected the form
-// writes the request into the visitor's email app (js/site.js), where files attach.
+// Every field the brief lists. js/site.js sends it to /api/quote and uploads the files
+// straight to private storage. If the database is unreachable it falls back to email.
 const QUOTE_TYPES = ["Custom creation or gift", "Replacement part or problem solver", "Design and prototyping", "Print my STL file", "Something else"];
 const quoteForm = () => `<form class="form" data-quote action="mailto:${EMAIL}" method="post" enctype="text/plain">
   <div class="form__grid">
@@ -247,12 +268,17 @@ const quoteForm = () => `<form class="form" data-quote action="mailto:${EMAIL}" 
     <div class="field wide"><label for="q-idea">Tell us about your idea <span class="req" aria-hidden="true">*</span></label><textarea id="q-idea" name="idea" required placeholder="What is it for, and what should it do? Example: a replacement clip for my dishwasher rack, about 4 cm long."></textarea></div>
     <div class="field wide"><fieldset><legend>What can you send us?</legend>
       <div class="chips">${["Photos", "A sketch", "An STL or 3D file", "The broken part", "Measurements", "Just the idea"].map((h) => `<label><input type="checkbox" name="have" value="${h}"><span>${h}</span></label>`).join("")}</div>
-      <p class="hint">You'll attach photos, sketches and files to the email that opens when you send this.</p></fieldset></div>
+</fieldset></div>
+    <div class="field wide"><label for="q-files">Photos, sketches or files <span class="muted">(optional)</span></label>
+      <label class="drop" for="q-files">${I.upload}<span><strong>Choose files</strong> or drop them here</span><small>Photos, PDFs, STL, 3MF, OBJ or STEP. Up to 10 files, 50 MB each.</small></label>
+      <input class="drop__input" id="q-files" name="files" type="file" multiple accept="image/*,.heic,.pdf,.stl,.3mf,.obj,.step,.stp,.f3d,.skp,.dxf,.svg,.txt,.zip">
+      <ul class="drop__list" aria-live="polite"></ul></div>
     <div class="field wide"><label for="q-size">Measurements</label><input id="q-size" name="size" placeholder="Length, width, height, or the space it needs to fit. Rough is fine."></div>
     <div class="field"><label for="q-qty">How many?</label><input id="q-qty" name="qty" type="number" min="1" value="1" inputmode="numeric"></div>
     <div class="field"><label for="q-date">Needed by <span class="muted">(optional)</span></label><input id="q-date" name="date" type="date"></div>
     <div class="field"><label for="q-mat">Material</label><select id="q-mat" name="material"><option>Not sure, recommend one</option><option>PLA (everyday, lots of colors)</option><option>PETG (tougher, handles heat)</option><option>TPU (flexible)</option></select></div>
     <div class="field"><label for="q-color">Color <span class="muted">(if you know)</span></label><input id="q-color" name="color" placeholder="Teal, black, match my kitchen…"></div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   </div>
   <div class="form__foot">
     <p class="form__note">${I.info}<span>Nothing is charged when you send a request. We'll reply with questions or a quote, and nothing is made until you approve it.</span></p>
@@ -464,11 +490,16 @@ function productPage(p) {
     </div>
   </div>
 </div>
+<section class="section" aria-labelledby="rev-h" data-reviews="${p.slug}"><div class="wrap">
+  <div class="sec-head"><h2 id="rev-h">Reviews</h2></div>
+  <div class="revs"><div class="revs__list" aria-live="polite"><p class="muted">Loading reviews…</p></div>
+  ${reviewForm(p.slug)}</div>
+</div></section>
 ${related.length ? `<section class="section section--shell" aria-labelledby="related"><div class="wrap">
   <div class="sec-head"><h2 id="related">You might also like</h2><a class="link-arrow" href="/shop">Back to the shop</a></div>
   <div class="grid">${related.map((x, i) => card(x, i)).join("")}</div>
 </div></section>` : ""}`;
-  return page({ url, title: p.name, description: `${p.fixes} ${fromLabel(p)}. Designed and 3D printed by Seawolf Cove in ${data.shop.town}.`.slice(0, 300), key: "shop", body, og: img(p, 1, false), jsonld, shop: true });
+  return page({ extra: '<script src="/js/reviews.js" defer></script>', url, title: p.name, description: `${p.fixes} ${fromLabel(p)}. Designed and 3D printed by Seawolf Cove in ${data.shop.town}.`.slice(0, 300), key: "shop", body, og: img(p, 1, false), jsonld, shop: true });
 }
 
 /* ------------------------------------------------------ department pages -- */
@@ -684,6 +715,25 @@ ${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
 
+  ["approve.html", page({ url: "/approve", title: "Your Quote", description: "Review and approve your Seawolf Cove quote.", noindex: true, extra: '<script src="/js/approve.js" defer></script>',
+    body: `${simpleHead("Your custom quote", "Your <em>quote</em>", "")}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="quote-card" data-approve><p class="muted">Loading your quote…</p></div></div></section>` })],
+
+  ["account.html", page({ url: "/account", title: "Your Account", description: "Sign in to see your Seawolf Cove orders and quotes.", noindex: true,
+    extra: `<script>window.SWC_SUPABASE={url:"${SUPABASE_URL}",key:"${SUPABASE_PUBLISHABLE_KEY}"}</script><script type="module" src="/js/account.js"></script>`,
+    body: `${simpleHead("Your account", "Orders and <em>quotes</em>", "")}
+<section class="section" style="padding-top:0"><div class="wrap" data-account>
+  <form class="form acct-signin" data-signin hidden>
+    <h2>Sign in with your email</h2>
+    <p>No password needed. Enter the email you used for your order or quote and we'll send you a sign-in link.</p>
+    <div class="field"><label for="acct-email">Email</label><input id="acct-email" name="email" type="email" autocomplete="email" required></div>
+    <button class="btn" type="submit">Email me a sign-in link</button>
+    <p class="form__status" role="status" aria-live="polite"></p>
+  </form>
+  <div data-dash hidden></div>
+  <p class="muted" data-loading>Loading…</p>
+</div></section>` })],
+
   ["success.html", page({ url: "/success", title: "Thank You", description: "Your Seawolf Cove order is in.", noindex: true,
     body: `${simpleHead("Order confirmed", "Thank <em>you!</em>", "Your order is in and a confirmation is on its way to your email. We'll print it, check it and ship it from Michigan. If you ordered custom work, we'll be in touch about the details.")}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="btn-row">${btn("Keep shopping", "/shop")}${btn("Back to home", "/", "btn--ghost")}</div></div></section>
@@ -703,7 +753,7 @@ const files = [
 ];
 for (const [f, html] of files) await writeFile(path.join(root, f), html);
 
-const urls = [...files.filter(([f]) => f !== "success.html").map(([f]) => f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")), ...listed.map((p) => `/product/${p.slug}`)];
+const urls = [...files.filter(([f]) => !["success.html", "approve.html", "account.html"].includes(f)).map(([f]) => f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")), ...listed.map((p) => `/product/${p.slug}`)];
 await writeFile(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /success\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /success\nDisallow: /approve\nDisallow: /account\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`built ${files.length} pages, ${data.products.length} product pages, sitemap with ${urls.length} URLs`);

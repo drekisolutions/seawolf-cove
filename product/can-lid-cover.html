@@ -42,6 +42,7 @@
     </ul></nav>
     <div class="bar__tools">
       <a class="btn btn--sm bar__cta" href="/quote">Request a quote</a>
+      <a class="icon-btn" href="/account" aria-label="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></a>
       <button class="icon-btn" type="button" data-bag-open aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="bag-count" data-n="0">0</span></button>
       <button class="icon-btn bar__menu" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -57,6 +58,7 @@
     <li><a href="/about">About</a></li>
     <li><a href="/contact">Contact</a></li>
     <li><a href="/faq">FAQ</a></li>
+    <li><a href="/account">Your account</a></li>
   </ul>
   <a class="btn btn--block" href="/quote">Request a custom quote</a>
   <p class="sheet__small">Creativity Runs Deep. Made in Adrian, Michigan.</p>
@@ -129,6 +131,21 @@
     </div>
   </div>
 </div>
+<section class="section" aria-labelledby="rev-h" data-reviews="can-lid-cover"><div class="wrap">
+  <div class="sec-head"><h2 id="rev-h">Reviews</h2></div>
+  <div class="revs"><div class="revs__list" aria-live="polite"><p class="muted">Loading reviews…</p></div>
+  <form class="form revs__form" data-review="can-lid-cover">
+  <h3>Write a review</h3>
+  <fieldset class="rate"><legend>Your rating <span class="req" aria-hidden="true">*</span></legend>
+    <div class="rate__stars"><input type="radio" id="r5-can-lid-cover" name="rating" value="5" required><label for="r5-can-lid-cover" title="5 stars">★<span class="sr">5 stars</span></label><input type="radio" id="r4-can-lid-cover" name="rating" value="4" required><label for="r4-can-lid-cover" title="4 stars">★<span class="sr">4 stars</span></label><input type="radio" id="r3-can-lid-cover" name="rating" value="3" required><label for="r3-can-lid-cover" title="3 stars">★<span class="sr">3 stars</span></label><input type="radio" id="r2-can-lid-cover" name="rating" value="2" required><label for="r2-can-lid-cover" title="2 stars">★<span class="sr">2 stars</span></label><input type="radio" id="r1-can-lid-cover" name="rating" value="1" required><label for="r1-can-lid-cover" title="1 star">★<span class="sr">1 star</span></label></div></fieldset>
+  <div class="field"><label for="rv-name-can-lid-cover">Name <span class="req" aria-hidden="true">*</span></label><input id="rv-name-can-lid-cover" name="name" autocomplete="given-name" required maxlength="80"></div>
+  <div class="field"><label for="rv-email-can-lid-cover">Email <span class="muted">(not shown)</span></label><input id="rv-email-can-lid-cover" name="email" type="email" autocomplete="email"></div>
+  <div class="field"><label for="rv-body-can-lid-cover">Your review <span class="req" aria-hidden="true">*</span></label><textarea id="rv-body-can-lid-cover" name="body" required minlength="10" maxlength="3000"></textarea></div>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <button class="btn" type="submit">Send review</button>
+  <p class="form__status" role="status" aria-live="polite"></p>
+</form></div>
+</div></section>
 <section class="section section--shell" aria-labelledby="related"><div class="wrap">
   <div class="sec-head"><h2 id="related">You might also like</h2><a class="link-arrow" href="/shop">Back to the shop</a></div>
   <div class="grid"><a class="card" href="/product/headphone-holder" data-cat="utility" data-dept="home" data-price="1000" data-order="0">
@@ -184,7 +201,7 @@
       </div>
       <div class="foot__cols">
         <div><h2>Shop</h2><ul><li><a href="/shop">Shop</a></li><li><a href="/custom-creations">Custom Orders</a></li><li><a href="/problem-solvers">Problem Solvers</a></li><li><a href="/design-prototyping">Design &amp; Prototyping</a></li></ul></div>
-        <div><h2>Seawolf Cove</h2><ul><li><a href="/about">About Us</a></li><li><a href="/contact">Contact</a></li><li><a href="/quote">Request a Quote</a></li><li><a href="/faq">FAQ</a></li></ul></div>
+        <div><h2>Seawolf Cove</h2><ul><li><a href="/about">About Us</a></li><li><a href="/contact">Contact</a></li><li><a href="/quote">Request a Quote</a></li><li><a href="/faq">FAQ</a></li><li><a href="/account">Your Account</a></li></ul></div>
         <div><h2>Policies</h2><ul><li><a href="/shipping-returns">Shipping and Returns</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/terms">Terms and Conditions</a></li></ul></div>
       </div>
     </div>
@@ -194,6 +211,6 @@
 
 <script src="/js/bag.js"></script>
 <script src="/js/site.js"></script>
-<script src="/js/shop.js"></script>
+<script src="/js/shop.js"></script><script src="/js/reviews.js" defer></script>
 </body>
 </html>

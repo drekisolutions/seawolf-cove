@@ -10,3 +10,4 @@ node_modules/
 .vercel
 lab/*.png
 lab/vibes/*.png
+.claude/
