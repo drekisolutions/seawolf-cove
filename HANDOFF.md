@@ -1,6 +1,23 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-11-17): v3, built from the client's vision brief
+## Latest (2026-11-18): online database, Phase 3
+
+Backend is the Seawolf Cove **Supabase** project (`seawolf-cove`, ref `gkzhdrihqnfhfwltkowe`, org "Sea Wolf Cove", Free plan). Schema in `supabase/migrations/` (0001 tables, rules and the private `quote-files` bucket; 0002 links sign-ins to customers). Vercel has `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (production only, so preview deployments fall back to email).
+
+- **Quote form** (`/api/quote`) saves the request and uploads files (up to 10, 50 MB each) straight to private Supabase Storage, not Vercel. If the database is unreachable it falls back to the email flow.
+- **Quote approval** (`/approve?t=TOKEN`): the customer sees the price, approves or declines, and pays through Stripe once `STRIPE_SECRET_KEY` is set. Brea prices quotes by setting `status='quoted'`, `quoted_cents`, `shipping_cents`, `quote_message`, `lead_time` and `expires_at` (the dashboard will do this in Phase 4).
+- **Customer accounts** (`/account`): email sign-in link, then the customer's own orders (with progress and tracking) and quotes. Row level security limits each customer to their own rows; Brea's notes on customers stay hidden.
+- **Reviews** on every product page. New ones are saved as `pending`; set `status='approved'` to publish. `owner_reply` shows under a review.
+- **Stripe webhook** (`/api/stripe-webhook`) records paid orders, with their items and a "paid" event, and links them to the quote.
+- **Verified live (2026-11-18):** a test quote with a file, the approval page and approval, and a pending review. Test rows and the file were deleted afterwards. Quote numbers start at Q-1002, because the test used Q-1001.
+
+**Still needed:**
+1. **Custom SMTP in Supabase** (Authentication → Emails), for example Resend or Gmail SMTP. Supabase's built-in sender only emails members of the Supabase org, so customers won't get sign-in links until this is set.
+2. **Stripe:** `STRIPE_SECRET_KEY`, plus a webhook endpoint `https://seawolfcove.com/api/stripe-webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+3. **New-quote alerts to Brea** need an email provider (the same one as SMTP).
+4. Phase 4: dashboard reskin to kit v2 with live Supabase data (quotes, pricing, orders, reviews) and its Etsy code removed.
+
+## Earlier (2026-11-17): v3, built from the client's vision brief
 
 The site was rebuilt from `SeaWolf_Cove_Website_Vision_and_Development_Brief.pdf` (in `Clients/Seawolf Cove/`) and brand kit v2 (`Clients/Seawolf Cove/brand-kit-v2/`).
 
@@ -111,7 +128,7 @@ Prepared 2026-10-03 by Dreki Solutions.
 5. **Bed bumper prices.** The price for each gap and pack size was inferred from Etsy's price ranges. Confirm `priceMatrix` in `products.json`.
 6. **Designer licences.** Confirm that designs by danielbeaver, Jarda K 66 and Monosticule can be sold from an independent website, not only Etsy.
 7. **Domain.** Done: `seawolfcove.com` bought and attached (see Latest).
-8. **Stripe receipts and order emails.** Turn them on in the Stripe dashboard. Orders appear there; the site stores nothing.
+8. **Stripe receipts and order emails.** Turn them on in the Stripe dashboard. Paid orders are also stored in Supabase through the webhook.
 9. **Assets from the owner.** A vector or high-resolution badge (the kit's file is 899px). Optionally real macro photos of layer lines.
 
 ## Left out on purpose
