@@ -109,11 +109,62 @@ async function showDash(session) {
   loading.hidden = true; dash.hidden = false;
 }
 
+// ---- shop owner: hand the sign-in to the dashboard on Brea's computer ------------------------------
+// The dashboard opens /account?desk=<port>. After the emailed link brings her back here, the session
+// moves to the dashboard (http://localhost:<port>/connect) and this browser signs itself out, so only
+// the dashboard keeps it (two copies refreshing the same session would cancel each other).
+const deskParam = new URLSearchParams(location.search).get("desk");
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } };
+const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+if (deskParam && /^\d{2,5}$/.test(deskParam)) store("swc-desk", deskParam);
+
+async function isOwner() {
+  const { data, error } = await sb.rpc("is_shop_owner");
+  return !error && data === true;
+}
+
+async function handOff(session) {
+  const port = read("swc-desk") || "4700";
+  const p = new URLSearchParams({ access_token: session.access_token, refresh_token: session.refresh_token, expires_at: String(session.expires_at || ""), email: session.user.email || "" });
+  store("swc-desk", null);
+  await sb.auth.signOut({ scope: "local" });
+  location.href = `http://localhost:${port}/connect#${p}`;
+}
+
+function showOwner(session) {
+  signin.hidden = true; loading.hidden = true;
+  dash.innerHTML = "";
+  const box = el("section", "acct-sec");
+  box.append(el("h2", null, "Hi Brea, you're signed in as the shop owner"));
+  box.append(el("p", null, "Signed in as " + session.user.email + ". Open your shop desk on the computer where the dashboard is installed and running."));
+  const row = el("p", "btn-row");
+  const go = el("button", "btn", "Open my shop desk"); go.type = "button";
+  go.addEventListener("click", () => { go.disabled = true; go.textContent = "Opening…"; handOff(session); });
+  const out = el("button", "btn btn--ghost", "Sign out"); out.type = "button";
+  out.addEventListener("click", async () => { await sb.auth.signOut({ scope: "local" }); location.reload(); });
+  row.append(go, out);
+  box.append(row);
+  dash.append(box);
+  dash.hidden = false;
+  if (read("swc-desk")) { go.disabled = true; go.textContent = "Opening your shop desk…"; handOff(session); }
+}
+
+async function route(session) {
+  if (await isOwner()) showOwner(session);
+  else showDash(session);
+}
+
+if (deskParam) {
+  const t = signin.querySelector("h2, h1, legend");
+  if (t) t.textContent = "Sign in to your shop desk";
+}
+
 const err = new URLSearchParams(location.hash.slice(1)).get("error_description");
 const { data: { session } } = await sb.auth.getSession();
-if (session) showDash(session);
+let routed = false;
+if (session) { routed = true; route(session); }
 else {
   showSignin();
   if (err) { const s = signin.querySelector(".form__status"); s.style.color = "var(--sc-bad)"; s.textContent = "That sign-in link has expired or was already used. Send yourself a new one below."; }
 }
-sb.auth.onAuthStateChange((event, s) => { if (event === "SIGNED_IN" && s && dash.hidden) showDash(s); });
+sb.auth.onAuthStateChange((event, s) => { if (event === "SIGNED_IN" && s && !routed) { routed = true; route(s); } });
