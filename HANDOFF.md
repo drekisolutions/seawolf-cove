@@ -1,6 +1,16 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-12-09): Leave a Review page
+## Latest (2026-12-10): reviews now show on the site, "Leave a Review" in the menu
+
+The first live test showed that a review from /leave-a-review (no product attached) appeared nowhere: product pages only list reviews for their own product and the home page only had the Etsy reviews. Fixed:
+
+- **"Which item did you get?" dropdown** on /leave-a-review (optional; "Not listed, or more than one" is the default). It is built from the listed products, saved as the review's `product_slug`, and the review then shows on that product page. A link like `/leave-a-review?item=can-lid-cover` pre-selects an item (useful for package inserts or product-specific QR codes).
+- **Home page** (`js/home-reviews.js`): the 3 newest approved reviews, with photos, appear in front of the Etsy reviews. It asks `GET /api/reviews?limit=3` (new `limit` option, 1 to 50, default 50). Nothing is added if there are none. All approved reviews are shown whatever the star rating; keep it that way (see the FTC note below). New approvals can take up to about 5 minutes to appear because the API answer is cached (60 s in the browser, 5 min at the CDN).
+- **Menu:** "Leave a Review" is now the last link in the header and the phone menu (it was only in the footer). Six links need about 1220 px, so the phone-style menu button now takes over at 1240 px and narrower (it was 1080 px; the old five-link header already wrapped between 1081 and about 1200 px). Links no longer wrap (`white-space: nowrap`, padding 10 px).
+- **FTC note:** approve or reject reviews on authenticity (fake, spam, unrelated), not on how positive they are. Hiding negative reviews is what the FTC's 2024 review rule targets, and the home page must not imply it shows all reviews.
+- Checked locally against the stand-in Supabase (home page, product pages, dropdown, limit handling, HTML in a review shown as plain text, header at 1241 to 1920 px, menu button at 1240 and below, phone menu). Earlier review-page checks still pass. **Not checked on production** until deployed.
+
+## Earlier (2026-12-09): Leave a Review page
 
 New page at **/leave-a-review** (`leave-a-review.html`, built from `tools/build-pages.mjs`; linked in the footer; noindex, not in the sitemap). It collects a star rating, first name + last initial (shown as "Sarah M."), the review, and up to 4 optional photos. It is the place to send former Etsy customers.
 

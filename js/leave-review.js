@@ -97,6 +97,11 @@
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("is-over")));
   drop.addEventListener("drop", (e) => { e.preventDefault(); addPhotos(e.dataTransfer.files); });
 
+  // A link like /leave-a-review?item=can-lid-cover pre-selects that item (ignored if it isn't in the list).
+  const item = form.querySelector('[name="slug"]');
+  const wanted = new URLSearchParams(location.search).get("item");
+  if (item && wanted && [...item.options].some((o) => o.value === wanted)) item.value = wanted;
+
   // The last initial is one letter, shown capitalised.
   const last = form.querySelector('[name="last_initial"]');
   last.addEventListener("input", () => { last.value = last.value.replace(/[^\p{L}]/gu, "").slice(0, 1).toUpperCase(); });
@@ -128,6 +133,7 @@
     if (!form.reportValidity()) return;
     const d = new FormData(form);
     const body = {
+      slug: (d.get("slug") || "").toString() || undefined,
       first_name: (d.get("first_name") || "").toString().trim(),
       last_initial: (d.get("last_initial") || "").toString().trim(),
       rating: d.get("rating"),
