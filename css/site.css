@@ -395,7 +395,7 @@ select, input, textarea { font: inherit; color: var(--sc-navy); }
 .drop strong { color: var(--sc-teal-deep); }
 .drop small { color: var(--sc-gray); font-size: .84rem; }
 .drop:hover, .drop.is-over { border-color: var(--sc-teal); background: rgba(46, 138, 138, .05); }
-.drop__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop__input, .field .drop__input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; } /* .field input's width:100% used to stretch this across the page */
 .drop__input:focus-visible + .drop__list, .drop:focus-within { outline: 3px solid var(--sc-teal); outline-offset: 2px; }
 .drop__list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
 .drop__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 70px 28px; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--sc-pebble); border-radius: var(--sc-radius-sm); padding: 8px 10px; font-size: .9rem; }
@@ -465,3 +465,21 @@ select, input, textarea { font: inherit; color: var(--sc-navy); }
 .track li.is-done { border-color: var(--sc-teal); color: var(--sc-navy); }
 .track li[aria-current] { font-weight: 700; }
 @media (max-width: 560px) { .track { grid-template-columns: repeat(3, 1fr); row-gap: 10px; } }
+
+/* Leave a review page, and photos on reviews */
+.form__grid--name { grid-template-columns: minmax(0, 1fr) 7.5rem; margin-bottom: 18px; }
+.form__grid--name .hint { margin: -6px 0 0; font-size: .85rem; color: var(--sc-gray); }
+.form > .field, .form > .rate { margin-bottom: 18px; }
+#lr-last { text-transform: uppercase; text-align: center; }
+.thumbs { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.thumbs:empty { display: none; }
+.thumbs li { position: relative; aspect-ratio: 1; border-radius: var(--sc-radius-sm); overflow: hidden; background: var(--sc-sand); border: 1px solid var(--sc-pebble); }
+.thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumbs button { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(16, 36, 56, .85); color: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.thumbs button:hover { background: var(--sc-navy); }
+.thumbs .drop__bar { position: absolute; left: 6px; right: 6px; bottom: 6px; background: rgba(255, 255, 255, .7); }
+.thumbs li.is-done .drop__bar i { width: 100%; background: var(--sc-ok); }
+.thumbs li.is-failed .drop__bar i { width: 100%; background: var(--sc-bad); }
+.review__photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.review__photos a { display: block; border-radius: var(--sc-radius-sm); overflow: hidden; border: 1px solid var(--sc-pebble); }
+.review__photos img { display: block; width: 84px; height: 84px; object-fit: cover; }

@@ -3,5 +3,6 @@ Allow: /
 Disallow: /success
 Disallow: /approve
 Disallow: /account
+Disallow: /leave-a-review
 
 Sitemap: https://seawolfcove.com/sitemap.xml
