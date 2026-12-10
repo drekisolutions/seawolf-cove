@@ -175,7 +175,7 @@ function foot() {
       </div>
       <div class="foot__cols">
         ${col("Shop", [["/shop", "Shop"], ["/custom-creations", "Custom Orders"], ["/problem-solvers", "Problem Solvers"], ["/design-prototyping", "Design &amp; Prototyping"]])}
-        ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/faq", "FAQ"], ["/account", "Your Account"]])}
+        ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/leave-a-review", "Leave a Review"], ["/faq", "FAQ"], ["/account", "Your Account"]])}
         ${col("Policies", [["/shipping-returns", "Shipping and Returns"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"]])}
       </div>
     </div>
@@ -253,6 +253,31 @@ const reviewForm = (slug) => `<form class="form revs__form" data-review="${slug}
   <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn" type="submit">Send review</button>
   <p class="form__status" role="status" aria-live="polite"></p>
+</form>`;
+
+/* ------------------------------------------------- leave-a-review form -- */
+// The stand-alone review page (/leave-a-review): rating, first name + last initial, review, optional photos.
+// js/leave-review.js shrinks each photo in the browser, posts to /api/reviews and uploads the photos
+// straight to private storage. Reviews wait for the owner to approve them.
+const leaveReviewForm = () => `<form class="form" data-leave-review data-email="${EMAIL}" action="mailto:${EMAIL}" method="post" enctype="text/plain">
+  <fieldset class="rate"><legend>How would you rate it? <span class="req" aria-hidden="true">*</span></legend>
+    <div class="rate__stars">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" id="lr-r${n}" name="rating" value="${n}" required><label for="lr-r${n}" title="${n} star${n > 1 ? "s" : ""}">\u2605<span class="sr">${n} star${n > 1 ? "s" : ""}</span></label>`).join("")}</div></fieldset>
+  <div class="form__grid form__grid--name">
+    <div class="field"><label for="lr-first">First name <span class="req" aria-hidden="true">*</span></label><input id="lr-first" name="first_name" autocomplete="given-name" required maxlength="40"></div>
+    <div class="field"><label for="lr-last">Last initial <span class="req" aria-hidden="true">*</span></label><input id="lr-last" name="last_initial" autocomplete="off" required maxlength="1" size="2" aria-describedby="lr-name-hint"></div>
+    <p class="hint wide" id="lr-name-hint">That's all we show with your review, like "Sarah M."</p>
+  </div>
+  <div class="field"><label for="lr-body">Your review <span class="req" aria-hidden="true">*</span></label><textarea id="lr-body" name="body" required minlength="10" maxlength="3000" placeholder="What did you get, and how is it working out?"></textarea></div>
+  <div class="field"><label for="lr-photos">Photos <span class="muted">(optional)</span></label>
+    <label class="drop" for="lr-photos">${I.upload}<span><strong>Add photos</strong> or drop them here</span><small>Up to 4. We shrink them for you before sending.</small></label>
+    <input class="drop__input" id="lr-photos" name="photos" type="file" multiple accept="image/*">
+    <ul class="thumbs" aria-live="polite"></ul></div>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="form__foot">
+    <p class="form__note">${I.info}<span>We read every review before it goes on the site. By sending, you're OK with us showing your first name, last initial, review and photos on seawolfcove.com.</span></p>
+    <button class="btn" type="submit">Send my review ${I.arrow}</button>
+    <p class="form__status" role="status" aria-live="polite"></p>
+  </div>
 </form>`;
 
 /* --------------------------------------------------------- quote form -- */
@@ -688,7 +713,7 @@ ${prose(`<h2>Shipping</h2>
     body: `${simpleHead("Policies", "Privacy <em>policy</em>", `Last updated ${longDate(TODAY)}.`)}
 ${prose(`<p>Seawolf Cove ("we", "us") respects your privacy. This policy explains what we collect when you use seawolfcove.com and how we use it.</p>
 <h2>What we collect</h2>
-<ul><li><strong>Orders.</strong> Your name, email, shipping address and order details, so we can make and ship your order.</li><li><strong>Payments.</strong> Payments are processed by Stripe. Your card details go directly to Stripe and never touch our site or our records.</li><li><strong>Quote requests.</strong> The details, files and contact information you send us about a custom project.</li><li><strong>Your cart.</strong> Your cart is saved in your own browser so it's still there when you come back.</li><li><strong>Analytics.</strong> We use Google Analytics, which sets cookies, to count visits and see which pages are useful. It doesn't tell us who you are. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>.</li></ul>
+<ul><li><strong>Orders.</strong> Your name, email, shipping address and order details, so we can make and ship your order.</li><li><strong>Payments.</strong> Payments are processed by Stripe. Your card details go directly to Stripe and never touch our site or our records.</li><li><strong>Reviews.</strong> If you leave a review we keep your first name, last initial, what you wrote and any photos you add. They are shown on the site only after we have read the review. Photos are shrunk in your browser before they are sent, which also removes any location details stored inside them.</li><li><strong>Quote requests.</strong> The details, files and contact information you send us about a custom project.</li><li><strong>Your cart.</strong> Your cart is saved in your own browser so it's still there when you come back.</li><li><strong>Analytics.</strong> We use Google Analytics, which sets cookies, to count visits and see which pages are useful. It doesn't tell us who you are. You can opt out with <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google's opt-out add-on</a>.</li></ul>
 <h2>How we use it</h2>
 <p>We use your information only to fill and ship orders, answer questions, prepare quotes, send order updates and improve the site. We never sell your information or share it with anyone except the services needed to run the shop, such as Stripe for payments and shipping carriers for delivery.</p>
 <h2>Your designs and ideas</h2>
@@ -716,6 +741,20 @@ ${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
 
+  ["leave-a-review.html", page({ url: "/leave-a-review", title: "Leave a Review", description: "Share how your Seawolf Cove order turned out. Add a star rating, a few words and, if you like, photos.", noindex: true, extra: '<script src="/js/leave-review.js" defer></script>',
+    body: `${simpleHead("Leave a review", "How did it <em>turn out?</em>", "Thank you for choosing Seawolf Cove. A few honest words, and a photo if you have one, help the next person decide and help us make better things.")}
+<section class="section" style="padding-top:0"><div class="wrap split" style="align-items:start">
+  <div>${leaveReviewForm()}</div>
+  <div>
+    <h2 style="font-size:var(--sc-text-2xl)">What happens next</h2>
+    <ol class="steps steps--light" style="margin:22px 0 32px">
+      <li><div><strong>We read it</strong><span>Every review is read by the person who made your order.</span></div></li>
+      <li><div><strong>It goes on the site</strong><span>After a quick look, it's posted with your first name and last initial.</span></div></li>
+      <li><div><strong>You're done</strong><span>No account and no email needed.</span></div></li>
+    </ol>
+    <p class="muted">Something not right with your order? Please <a href="/contact">contact us</a> first so we can fix it.</p>
+  </div>
+</div></section>` })],
   ["approve.html", page({ url: "/approve", title: "Your Quote", description: "Review and approve your Seawolf Cove quote.", noindex: true, extra: '<script src="/js/approve.js" defer></script>',
     body: `${simpleHead("Your custom quote", "Your <em>quote</em>", "")}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="quote-card" data-approve><p class="muted">Loading your quote…</p></div></div></section>` })],
@@ -754,7 +793,7 @@ const files = [
 ];
 for (const [f, html] of files) await writeFile(path.join(root, f), html);
 
-const urls = [...files.filter(([f]) => !["success.html", "approve.html", "account.html"].includes(f)).map(([f]) => f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")), ...listed.map((p) => `/product/${p.slug}`)];
+const urls = [...files.filter(([f]) => !["success.html", "approve.html", "account.html", "leave-a-review.html"].includes(f)).map(([f]) => f === "index.html" ? "/" : "/" + f.replace(/\.html$/, "")), ...listed.map((p) => `/product/${p.slug}`)];
 await writeFile(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /success\nDisallow: /approve\nDisallow: /account\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /success\nDisallow: /approve\nDisallow: /account\nDisallow: /leave-a-review\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`built ${files.length} pages, ${data.products.length} product pages, sitemap with ${urls.length} URLs`);

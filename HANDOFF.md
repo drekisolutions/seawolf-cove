@@ -1,6 +1,19 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-12-09): third-party designs removed
+## Latest (2026-12-09): Leave a Review page
+
+New page at **/leave-a-review** (`leave-a-review.html`, built from `tools/build-pages.mjs`; linked in the footer; noindex, not in the sitemap). It collects a star rating, first name + last initial (shown as "Sarah M."), the review, and up to 4 optional photos. It is the place to send former Etsy customers.
+
+- **Submissions** go through the existing `POST /api/reviews` (`lib/reviews.mjs`), saved as `pending`. Nothing is public until `status` is set to `approved` (Supabase Table Editor, `reviews`; dashboard Phase 4 will do this). No email is asked for. The honeypot and 2.5-second timing guard from the other forms apply.
+- **Photos** are shrunk to a JPEG of at most 1600 px in the browser (`js/leave-review.js`), which also removes GPS data from them. They upload straight to a **private** `review-photos` bucket with one-time URLs. Only photos on *approved* reviews get a short-lived link (`GET /api/reviews`), and approved reviews with photos now show them on product pages too (`js/reviews.js`).
+- **`supabase/migrations/0004_review_photos.sql` is applied** to the live `seawolf-cove` project (2026-12-10, through the Supabase connector). It added `reviews.photos` and the private `review-photos` bucket (5 MB per photo, JPEG/PNG/WebP, owner read only). Checked afterwards: column, private bucket and policies are in place. Before it was applied, reviews without photos worked and a review with photos got a polite "photos aren't switched on yet" message.
+- To look at a pending review's photos: Supabase, Storage, `review-photos`, folder named with the review's id.
+- **Fixed on the way:** the hidden file input (`.drop__input`) was stretched to the full window width by the `.field input` rule, which made `/quote` scroll sideways. Fixed in `css/site.css`.
+- Privacy page has a new "Reviews" line. Please read it with the rest of the draft policies.
+- Verified locally against a stand-in Supabase (not the real project): validation, pending-only, photo shrink and GPS removal, approved photos on product pages, the pre-migration and failed-upload cases, all pages load clean. **Not yet verified:** a real submission on production. After deploying, send one test review with a photo, approve it, check it shows, then delete the test row and its photo folder.
+- Worth adding at the Vercel firewall: a rate limit on `POST /api/reviews` and `/api/quote`, since both hand out upload links.
+
+## Earlier (2026-12-09): third-party designs removed
 
 The shop is moving to its own designs, so the four products printed from other designers' work were taken out of `data/products.json`: Battery Crate (Jarda K 66), Under Desk Headphone Holder (danielbeaver), EasyKey Key Turner (Monosticule) and the 5 Slot Cable Organizer (a remix). The catalog now has 7 products plus the three custom services.
 

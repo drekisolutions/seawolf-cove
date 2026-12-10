@@ -34,6 +34,19 @@
         stars.setAttribute("aria-label", r.rating + " out of 5 stars");
         fig.querySelector("blockquote").textContent = (r.title ? r.title + ". " : "") + r.body;
         fig.querySelector("figcaption").textContent = r.name + ", " + fmt(r.created_at);
+        if (r.photos && r.photos.length) {
+          const row = document.createElement("div");
+          row.className = "review__photos";
+          r.photos.forEach((u, i) => {
+            const a = document.createElement("a");
+            a.href = u; a.target = "_blank"; a.rel = "noopener";
+            const im = document.createElement("img");
+            im.src = u; im.loading = "lazy"; im.alt = "Photo " + (i + 1) + " from " + r.name + "'s review";
+            a.appendChild(im);
+            row.appendChild(a);
+          });
+          fig.insertBefore(row, fig.querySelector("figcaption"));
+        }
         if (r.owner_reply) {
           const p = document.createElement("p");
           p.className = "review__reply";
