@@ -116,6 +116,7 @@ const NAV = [
   ["/problem-solvers", "Problem Solvers", "solve"],
   ["/design-prototyping", "Design &amp; Prototyping", "proto"],
   ["/about", "About", "about"],
+  ["/leave-a-review", "Leave a Review", "review"],
 ];
 function nav(current) {
   return `
@@ -267,6 +268,8 @@ const leaveReviewForm = () => `<form class="form" data-leave-review data-email="
     <div class="field"><label for="lr-last">Last initial <span class="req" aria-hidden="true">*</span></label><input id="lr-last" name="last_initial" autocomplete="off" required maxlength="1" size="2" aria-describedby="lr-name-hint"></div>
     <p class="hint wide" id="lr-name-hint">That's all we show with your review, like "Sarah M."</p>
   </div>
+  <div class="field"><label for="lr-item">Which item did you get? <span class="muted">(optional)</span></label>
+    <select id="lr-item" name="slug"><option value="">Not listed, or more than one</option>${listed.map((p) => `<option value="${p.slug}">${esc(p.name)}</option>`).join("")}</select></div>
   <div class="field"><label for="lr-body">Your review <span class="req" aria-hidden="true">*</span></label><textarea id="lr-body" name="body" required minlength="10" maxlength="3000" placeholder="What did you get, and how is it working out?"></textarea></div>
   <div class="field"><label for="lr-photos">Photos <span class="muted">(optional)</span></label>
     <label class="drop" for="lr-photos">${I.upload}<span><strong>Add photos</strong> or drop them here</span><small>Up to 4. We shrink them for you before sending.</small></label>
@@ -423,7 +426,7 @@ ${quoteBand()}
 <section class="section section--shell" id="reviews">
   <div class="wrap">
     <div class="sec-head"><div><p class="eyebrow">Customer Reviews</p><h2>Kind words from <em>real customers</em></h2></div><p>We'll keep adding reviews and photos of finished orders as they come in.</p></div>
-    <div class="reviews">
+    <div class="reviews" data-site-reviews data-products="${esc(JSON.stringify(Object.fromEntries(listed.map((p) => [p.slug, p.name]))))}">
     ${reviews()}
     </div>
   </div>
@@ -741,7 +744,7 @@ ${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
 
-  ["leave-a-review.html", page({ url: "/leave-a-review", title: "Leave a Review", description: "Share how your Seawolf Cove order turned out. Add a star rating, a few words and, if you like, photos.", noindex: true, extra: '<script src="/js/leave-review.js" defer></script>',
+  ["leave-a-review.html", page({ url: "/leave-a-review", key: "review", title: "Leave a Review", description: "Share how your Seawolf Cove order turned out. Add a star rating, a few words and, if you like, photos.", noindex: true, extra: '<script src="/js/leave-review.js" defer></script>',
     body: `${simpleHead("Leave a review", "How did it <em>turn out?</em>", "Thank you for choosing Seawolf Cove. A few honest words, and a photo if you have one, help the next person decide and help us make better things.")}
 <section class="section" style="padding-top:0"><div class="wrap split" style="align-items:start">
   <div>${leaveReviewForm()}</div>
@@ -787,7 +790,7 @@ for (const f of await readdir(path.join(root, "product"))) if (f.endsWith(".html
 for (const p of data.products) await writeFile(path.join(root, "product", `${p.slug}.html`), productPage(p));
 
 const files = [
-  ["index.html", page({ url: "/", key: "home", title: `Seawolf Cove | Custom 3D Printing in ${data.shop.town}`, description: "Everyday creations, personalized gifts, replacement parts and prototypes, designed and 3D printed in Adrian, Michigan. Shop our creations or bring us your idea.", body: homeBody, shop: true })],
+  ["index.html", page({ url: "/", key: "home", title: `Seawolf Cove | Custom 3D Printing in ${data.shop.town}`, description: "Everyday creations, personalized gifts, replacement parts and prototypes, designed and 3D printed in Adrian, Michigan. Shop our creations or bring us your idea.", body: homeBody, shop: true, extra: '<script src="/js/home-reviews.js" defer></script>' })],
   ["shop.html", page({ url: "/shop", key: "shop", title: "Shop Our Creations", description: "Shop 3D printed organizers, household helpers, easy-grip tools and more, designed and printed to order in Adrian, Michigan. Secure checkout.", body: shopBody, shop: true })],
   ...deptPages, ...simplePages,
 ];

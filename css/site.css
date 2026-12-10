@@ -71,7 +71,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .bar__brand { flex: none; display: block; }
 .bar__brand img { height: 46px; width: auto; }
 .bar__links { display: flex; gap: 4px; list-style: none; margin: 0 auto; padding: 0; }
-.bar__links a { display: block; padding: 10px 12px; border-radius: var(--sc-radius-sm); color: var(--sc-navy); text-decoration: none; font-weight: 500; font-size: .97rem; }
+.bar__links a { display: block; padding: 10px 10px; white-space: nowrap; border-radius: var(--sc-radius-sm); color: var(--sc-navy); text-decoration: none; font-weight: 500; font-size: .97rem; }
 .bar__links a:hover { background: var(--sc-sand); }
 .bar__links a[aria-current="page"] { color: var(--sc-teal-deep); box-shadow: inset 0 -2px 0 var(--sc-teal); border-radius: 0; }
 .bar__tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -81,9 +81,12 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .bag-count { position: absolute; top: 3px; right: 1px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--sc-teal-deep); color: #fff; font: 700 .72rem/20px var(--sc-font-body); text-align: center; }
 .bag-count[data-n="0"] { display: none; }
 .bar__menu { display: none; }
-@media (max-width: 1080px) {
+/* Six header links need about 1220px; below that the menu button takes over (the links never wrap or overflow). */
+@media (max-width: 1240px) {
   .bar__links, .bar__cta { display: none; }
   .bar__menu { display: inline-grid; }
+}
+@media (max-width: 1080px) {
   .bar__in { min-height: 66px; }
   .bar__brand img { height: 38px; }
 }
