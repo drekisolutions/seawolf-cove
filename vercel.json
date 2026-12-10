@@ -5,7 +5,11 @@
     { "source": "/custom", "destination": "/quote", "permanent": true },
     { "source": "/custom.html", "destination": "/quote", "permanent": true },
     { "source": "/story", "destination": "/about", "permanent": true },
-    { "source": "/story.html", "destination": "/about", "permanent": true }
+    { "source": "/story.html", "destination": "/about", "permanent": true },
+    { "source": "/product/battery-crate", "destination": "/shop", "permanent": false },
+    { "source": "/product/headphone-holder", "destination": "/shop", "permanent": false },
+    { "source": "/product/key-turner", "destination": "/shop", "permanent": false },
+    { "source": "/product/cable-organizer", "destination": "/shop", "permanent": false }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },

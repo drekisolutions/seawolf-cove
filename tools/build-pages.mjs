@@ -712,7 +712,7 @@ ${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop
 <h2>Use and care</h2>
 <p>Our products are made for everyday household use. Follow the care notes on each product, keep PLA pieces away from high heat, and don't use any item for a purpose it wasn't designed for.</p>
 <h2>Designs and content</h2>
-<p>Seawolf Cove designs, photos and site content belong to Seawolf Cove. Designs printed under license from independent designers are credited on their product pages.</p>
+<p>Seawolf Cove designs, photos and site content belong to Seawolf Cove.${data.products.some((p) => p.credit) ? " Designs printed under license from independent designers are credited on their product pages." : ""}</p>
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
 

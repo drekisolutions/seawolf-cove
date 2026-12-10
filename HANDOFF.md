@@ -1,6 +1,16 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-11-18): online database, Phase 3
+## Latest (2026-12-09): third-party designs removed
+
+The shop is moving to its own designs, so the four products printed from other designers' work were taken out of `data/products.json`: Battery Crate (Jarda K 66), Under Desk Headphone Holder (danielbeaver), EasyKey Key Turner (Monosticule) and the 5 Slot Cable Organizer (a remix). The catalog now has 7 products plus the three custom services.
+
+- Their pages, sitemap entries and the About page's "Credited designers" list are gone (the page build drops them). The Terms sentence about licensed designs now appears only when a product has a `credit`.
+- Home page "Featured Creations" now shows Storage Jar, Mason Jar Lid Organizer, Can Lid Cover and Painter's Tape Holder (the `featured` flags). Change them in `products.json`.
+- `vercel.json` sends the four old product URLs to `/shop` (temporary redirects), so old links and search results don't hit a dead page.
+- The product photos under `assets/products/` for those four are still in the repo and still reachable by direct URL. Delete the folders (`battery-crate`, `headphone-holder`, `key-turner`, `cable-organizer`) if they should be gone too.
+- Run `npm run pages` after any change to `products.json`, then commit and push `main`.
+
+## Earlier (2026-11-18): online database, Phase 3
 
 Backend is the Seawolf Cove **Supabase** project (`seawolf-cove`, ref `gkzhdrihqnfhfwltkowe`, org "Sea Wolf Cove", Free plan). Schema in `supabase/migrations/` (0001 tables, rules and the private `quote-files` bucket; 0002 links sign-ins to customers). Vercel has `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (production only, so preview deployments fall back to email).
 

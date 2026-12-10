@@ -28,7 +28,7 @@ Open http://localhost:4600. Copy `.env.example` to `.env` and add a Stripe **tes
 1. **Shipping rate.** `STANDARD_SHIPPING_CENTS` defaults to a $5.00 placeholder.
 2. **Sales tax.** Configure Stripe Tax, then set `STRIPE_AUTOMATIC_TAX=true`.
 3. **Inferred prices.** Variant prices marked inferred in `products.json` (bed bumper `priceMatrix`) need confirming.
-4. **Designer licences.** Confirm each credited design (danielbeaver, Jarda K 66, Monosticule) may be sold from the website.
+4. **Designer licences.** Done 2026-12-09: the four products printed from other designers' work were removed from the catalog. If a design by someone else is added later, check its commercial licence first, then set `credit` and `creditUrl` on the product (the About page and Terms add the credit wording automatically).
 5. **Policies.** Shipping and Returns, Privacy and Terms are drafts for Brea to review.
 6. Add the live key in the hosting environment, never in the code.
 

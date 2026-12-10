@@ -114,164 +114,6 @@
    "featured": true
   },
   {
-   "slug": "cable-organizer",
-   "category": "organization",
-   "name": "5 Slot Cable Organizer",
-   "fixes": "Charging cables that stop sliding behind the nightstand.",
-   "material": "PLA",
-   "specs": [
-    "Five cable slots",
-    "Adhesive backing area",
-    "Desk, nightstand or bench"
-   ],
-   "description": [
-    "Keep charging cables neat and within reach with this 5 slot cable organizer. Mount it to desks, nightstands, workbenches or entertainment centers using the adhesive backing area.",
-    "Designed to stop cords slipping behind furniture while keeping your workspace organized."
-   ],
-   "notes": [
-    "Minor layer lines may be visible. They are a normal part of 3D printing."
-   ],
-   "credit": "Remixed by Seawolf Cove.",
-   "options": [
-    {
-     "key": "bundle",
-     "label": "Bundle",
-     "values": [
-      {
-       "value": "Single",
-       "price": 500
-      },
-      {
-       "value": "2 pack",
-       "price": 800
-      },
-      {
-       "value": "3 pack",
-       "price": 1100
-      },
-      {
-       "value": "5 pack",
-       "price": 1700
-      }
-     ]
-    },
-    {
-     "key": "color",
-     "label": "Color",
-     "values": [
-      {
-       "value": "Matte Black"
-      },
-      {
-       "value": "Matte Grey"
-      },
-      {
-       "value": "Matte Olive Green"
-      }
-     ]
-    }
-   ],
-   "freeShipping": false,
-   "images": [
-    "1.webp",
-    "2.webp",
-    "3.webp",
-    "4.webp"
-   ],
-   "alts": [
-    "Black five slot cable organizer with a layered print texture",
-    "Organizer seen from the front showing the slot openings",
-    "Organizer from above with its ribbed surface",
-    "Organizer seen from the back"
-   ],
-   "dept": "home",
-   "featured": true
-  },
-  {
-   "slug": "battery-crate",
-   "category": "organization",
-   "name": "Battery Crate",
-   "fixes": "AA or AAA batteries, upright and easy to count, in a crate that stacks.",
-   "material": "PLA",
-   "specs": [
-    "Holds AA or AAA",
-    "Optional stackable base",
-    "Drawer, shelf, bench or RV"
-   ],
-   "description": [
-    "Keep your batteries organized and easy to find with this stackable battery storage crate. Built for AA or AAA batteries, with an optional stackable base for growing your storage upward.",
-    "Lightweight and durable. Right for drawers, shelves, workbenches and offices."
-   ],
-   "notes": [
-    "Batteries shown in photos are not included.",
-    "Minor layer lines may be visible. They are a normal part of 3D printing."
-   ],
-   "credit": "Designed by Jarda K 66, printables.com/model/149774",
-   "creditUrl": "https://www.printables.com/model/149774-beer-crate-battery-holder-aa-aaa-boxes",
-   "options": [
-    {
-     "key": "battery",
-     "label": "Battery size",
-     "values": [
-      {
-       "value": "AA"
-      },
-      {
-       "value": "AAA"
-      }
-     ]
-    },
-    {
-     "key": "stackable",
-     "label": "Stackable base",
-     "values": [
-      {
-       "value": "No",
-       "price": 500
-      },
-      {
-       "value": "Yes",
-       "price": 650
-      }
-     ]
-    },
-    {
-     "key": "color",
-     "label": "Color",
-     "values": [
-      {
-       "value": "Matte Black"
-      },
-      {
-       "value": "Matte Grey"
-      },
-      {
-       "value": "Matte Olive Green"
-      }
-     ]
-    }
-   ],
-   "freeShipping": false,
-   "images": [
-    "1.webp",
-    "2.webp",
-    "3.webp",
-    "4.webp",
-    "5.webp",
-    "6.webp"
-   ],
-   "alts": [
-    "Two stacked black battery crates holding AA batteries",
-    "Battery crate grid with a few AA batteries",
-    "Crate holding five AA batteries",
-    "Crate holding AAA batteries",
-    "Crate filled with AA batteries",
-    "Empty crate showing its open lattice frame"
-   ],
-   "dept": "home",
-   "featured": false
-  },
-  {
    "slug": "mason-lid-organizer",
    "category": "organization",
    "name": "Mason Jar Lid Organizer",
@@ -316,63 +158,6 @@
     "Two organizers fresh off the print bed",
     "Two organizers in the printer, whale tail emblem on the base",
     "Organizers inside the printer showing their curved walls"
-   ],
-   "dept": "home",
-   "featured": false
-  },
-  {
-   "slug": "headphone-holder",
-   "category": "utility",
-   "name": "Under Desk Headphone Holder",
-   "fixes": "A headset off the desk and in reach, clamped on with no drilling.",
-   "material": "PLA",
-   "specs": [
-    "No drill clamp",
-    "Built in cable slots",
-    "Fits most desks"
-   ],
-   "description": [
-    "Keep your desk clear and your headset within reach. This clamp-on holder mounts under the desk with no screws, tape or drilling, and has built in cable organization.",
-    "Holds gaming and office headsets."
-   ],
-   "notes": [
-    "Headphones and accessories shown are not included.",
-    "Minor layer lines may be visible."
-   ],
-   "credit": "Designed by danielbeaver, makerworld.com/en/models/27711",
-   "creditUrl": "https://makerworld.com/en/models/27711-desk-mount-headphone-holder-mount-clamp",
-   "options": [
-    {
-     "key": "color",
-     "label": "Color",
-     "values": [
-      {
-       "value": "Matte Black",
-       "price": 1000
-      },
-      {
-       "value": "Matte Grey",
-       "price": 1000
-      },
-      {
-       "value": "Matte Olive Green",
-       "price": 1000
-      }
-     ]
-    }
-   ],
-   "freeShipping": false,
-   "images": [
-    "1.webp",
-    "2.webp",
-    "3.webp",
-    "4.webp"
-   ],
-   "alts": [
-    "Headphones hanging from the holder clamped under a desk",
-    "Black clamp with tightening knob and cable slots",
-    "Clamp seen from the side",
-    "Clamp with its hook and three cable openings"
    ],
    "dept": "home",
    "featured": true
@@ -482,7 +267,7 @@
     "Teal cover piece with cross hatch texture"
    ],
    "dept": "home",
-   "featured": false
+   "featured": true
   },
   {
    "slug": "bed-frame-bumper",
@@ -635,7 +420,7 @@
     "Tape holder in use on a workshop wall"
    ],
    "dept": "home",
-   "featured": false
+   "featured": true
   },
   {
    "slug": "pet-piano-riser",
@@ -748,107 +533,6 @@
    ],
    "dept": "home",
    "featured": false
-  },
-  {
-   "slug": "key-turner",
-   "category": "accessibility",
-   "name": "EasyKey Key Turner",
-   "fixes": "A bigger grip for turning keys, with a retractable reel so it stays handy.",
-   "material": "PLA and metal",
-   "specs": [
-    "Removable friction fit",
-    "Retractable badge reel included",
-    "Moves between keys"
-   ],
-   "description": [
-    "Struggling to turn keys because of arthritis, weak grip or limited hand mobility? The EasyKey gives extra leverage and control, and the included retractable badge reel keeps your key within reach.",
-    "The EasyKey is designed to be removable. It uses a friction fit so one handle can move between several keys. It is not designed to lock permanently onto one key."
-   ],
-   "notes": [
-    "Key not included.",
-    "Colors may vary slightly between filament batches."
-   ],
-   "credit": "Remixed by Seawolf Cove. Original design by Monosticule, makerworld.com/en/models/1677906",
-   "creditUrl": "https://makerworld.com/en/models/1677906-arthritis-friendly-easykeys",
-   "options": [
-    {
-     "key": "turner",
-     "label": "EasyKey color",
-     "values": [
-      {
-       "value": "Blue",
-       "price": 999
-      },
-      {
-       "value": "Grey",
-       "price": 999
-      },
-      {
-       "value": "Black",
-       "price": 999
-      },
-      {
-       "value": "Red",
-       "price": 999
-      },
-      {
-       "value": "White",
-       "price": 999
-      }
-     ]
-    },
-    {
-     "key": "reel",
-     "label": "Reel color",
-     "values": [
-      {
-       "value": "Black"
-      },
-      {
-       "value": "Clear"
-      },
-      {
-       "value": "Red"
-      },
-      {
-       "value": "Teal"
-      },
-      {
-       "value": "Purple"
-      },
-      {
-       "value": "Blue"
-      },
-      {
-       "value": "Yellow"
-      },
-      {
-       "value": "Green"
-      },
-      {
-       "value": "Dark Pink"
-      },
-      {
-       "value": "Light Pink"
-      }
-     ]
-    }
-   ],
-   "freeShipping": false,
-   "images": [
-    "1.webp",
-    "2.webp",
-    "3.webp",
-    "4.webp"
-   ],
-   "alts": [
-    "Grey EasyKey on a retractable badge reel",
-    "EasyKey on a keychain at a door lock",
-    "EasyKey handles in red, dark grey, white and black",
-    "Ten reel colors to choose from"
-   ],
-   "dept": "home",
-   "featured": true
   },
   {
    "slug": "custom-design",
