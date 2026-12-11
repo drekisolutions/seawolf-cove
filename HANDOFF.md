@@ -1,8 +1,20 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-12-10, evening): site cleanup, shipping and terms drafts
+## Latest (2026-12-10, late evening): privacy policy rewrite (branch `privacy-update-2026-12-10`, not merged)
 
-Made on branch `site-cleanup-2026-12-10` (not merged to `main` yet, so not live). Run `npm run pages` after pulling; every page, the sitemap and robots.txt are rebuilt from `data/products.json` and `tools/build-pages.mjs`.
+The old policy didn't match what the site collects. Checked against the code (`lib/*.mjs`, `js/*.js`, `supabase/migrations/`, `lib/checkout.mjs`) and rewritten in `tools/build-pages.mjs`:
+- Added what was missing: phone number (Stripe collects it and the webhook stores it), billing address and order note; quote name, optional phone, project notes and uploaded files; the optional email on the product-page review form (saved to the customer record, never shown); account sign-in (emailed one-time link, token kept in the browser); server logs (IP address, via the host).
+- Named the services that handle data: Stripe, Supabase (records and private file storage), Vercel (hosting), Google (Analytics, and Google Fonts, which every page loads from Google so Google sees the visitor's IP), jsDelivr (the sign-in page loads supabase-js from it), shipping carriers and the postage service, and the email service.
+- New sections: how long we keep it, security, children under 13, changes to the policy.
+Decisions for the owner:
+1. Retention is described in words, not numbers: orders for as long as taxes, accounting, support and the law need; quotes and files while the project is active and afterward for reorders until deletion is requested; reviews until removal is requested. Change it if the real practice differs.
+2. Once Shippo is set up, name it in the "Who handles your information" list. Name the email provider (Resend or other) once chosen. The policy currently says "the service we use to buy postage" and "our email service".
+3. Google Fonts and Analytics load for every visitor with no consent banner. Self-hosting the fonts would remove the Google Fonts disclosure. A cookie banner isn't required for a US-only shop by anything in this repo, but ask a lawyer if the shop ever ships outside the US.
+4. Have the policy read by a lawyer along with the Terms.
+
+## Earlier (2026-12-10, evening): site cleanup, shipping and terms drafts
+
+Merged to `main` as pull request #3 on 2026-12-10 and live on seawolfcove.com. Run `npm run pages` after pulling; every page, the sitemap and robots.txt are rebuilt from `data/products.json` and `tools/build-pages.mjs`.
 
 **Removed**
 - **Pet Piano Riser**: product, page, sitemap entry and its photos. `/product/pet-piano-riser` redirects to `/shop` (temporary, like the other removed products).
