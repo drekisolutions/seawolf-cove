@@ -13,7 +13,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(await readFile(path.join(root, "data/products.json"), "utf8"));
 const SITE = "https://seawolfcove.com";
 const EMAIL = data.shop.email;
-const TODAY = new Date().toISOString().slice(0, 10);
+// Today's date in the shop's time zone (not UTC), so an evening build isn't stamped with tomorrow's date.
+const TODAY = new Date().toLocaleDateString("en-CA", { timeZone: "America/Detroit" });
 const longDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 // Google Analytics 4 measurement ID. Leave empty to build without analytics.
@@ -116,7 +117,6 @@ const NAV = [
   ["/problem-solvers", "Problem Solvers", "solve"],
   ["/design-prototyping", "Design &amp; Prototyping", "proto"],
   ["/about", "About", "about"],
-  ["/leave-a-review", "Leave a Review", "review"],
 ];
 function nav(current) {
   return `
@@ -140,7 +140,7 @@ function nav(current) {
     ${NAV.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join("\n    ")}
     <li><a href="/contact">Contact</a></li>
     <li><a href="/faq">FAQ</a></li>
-    <li><a href="/account">Your account</a></li>
+    <li><a href="/account">Your Account</a></li>
   </ul>
   ${btn("Request a custom quote", "/quote", "btn--block")}
   <p class="sheet__small">${esc(data.shop.tagline)} Made in ${esc(data.shop.town)}.</p>
@@ -175,7 +175,7 @@ function foot() {
         <p><a href="mailto:${EMAIL}">${EMAIL}</a></p>
       </div>
       <div class="foot__cols">
-        ${col("Shop", [["/shop", "Shop"], ["/custom-creations", "Custom Orders"], ["/problem-solvers", "Problem Solvers"], ["/design-prototyping", "Design &amp; Prototyping"]])}
+        ${col("Shop", [["/shop", "Shop"], ["/custom-creations", "Custom Creations"], ["/problem-solvers", "Problem Solvers"], ["/design-prototyping", "Design &amp; Prototyping"]])}
         ${col("Seawolf Cove", [["/about", "About Us"], ["/contact", "Contact"], ["/quote", "Request a Quote"], ["/leave-a-review", "Leave a Review"], ["/faq", "FAQ"], ["/account", "Your Account"]])}
         ${col("Policies", [["/shipping-returns", "Shipping and Returns"], ["/privacy", "Privacy Policy"], ["/terms", "Terms and Conditions"]])}
       </div>
@@ -488,7 +488,7 @@ function productPage(p) {
     <div class="pdp__gallery">
       <div class="pdp__main"><img src="${img(p, 1, false)}" alt="${esc(p.alts[0] || p.name)}" width="1400" height="1400" fetchpriority="high"></div>
       ${p.images.length > 1 ? `<div class="pdp__thumbs" role="group" aria-label="Photos">
-        ${p.images.map((_, i) => `<button type="button" aria-current="${i === 0}" data-full="${img(p, i + 1, false)}" data-alt="${esc(p.alts[i] || p.name)}" aria-label="Show photo ${i + 1}"><img src="${img(p, i + 1)}" alt="" width="76" height="76" loading="lazy"></button>`).join("\n        ")}
+        ${p.images.map((_, i) => `<button type="button" aria-current="${i === 0}" data-full="${img(p, i + 1, false)}" data-alt="${esc(p.alts[i] || p.name)}" aria-label="Show photo ${i + 1}: ${esc(p.alts[i] || p.name)}"><img src="${img(p, i + 1)}" alt="" width="76" height="76" loading="lazy"></button>`).join("\n        ")}
       </div>` : ""}
     </div>
     <div class="pdp__info">
@@ -616,7 +616,7 @@ const deptPages = [
     <li><div><strong>Prototype and refine</strong><span>Test prints until it fits and works the way it should.</span></div></li>
     <li><div><strong>Finish or produce</strong><span>One final piece or a small batch, checked and shipped.</span></div></li>
   </ol>
-  <p style="margin-top:24px">Already have a file? We print customer STL files too.</p></div>
+  <p style="margin-top:24px">Already have a file? We print customer STL files too. <a href="/quote?type=${encodeURIComponent("Print my STL file")}">Send it with a quote request.</a></p></div>
   <figure class="photo" data-reveal><img src="/assets/products/print-my-stl/2.webp" alt="A small batch of the same clip printed in gray, black, red and white" width="1400" height="1400" loading="lazy"></figure>
 </div></section>`,
   })],
@@ -637,6 +637,7 @@ const FAQ = [
     ["Do I need to know CAD or 3D printing?", "Not at all. Bring a sketch, an idea, a broken part, measurements or an existing file, and we'll help figure out the rest."],
     ["How does a custom quote work?", "Send a request with as much detail as you have. We'll reply with any questions, work out the design and send you a quote. Nothing is made or charged until you approve it."],
     ["What can I send you?", "Photos, sketches, measurements, STL or other 3D files, or the broken part itself. Photos with a ruler or coin for scale are a big help."],
+    ["How much does a custom project cost?", "It depends on the size, material, print time and how much design work is involved. Your quote spells out the price before anything happens, and you don't pay until you approve it."],
     ["Can you make more than one?", "Yes. We do one-of-a-kind pieces and small-batch production runs."],
     ["Are my ideas kept private?", "Yes. Your designs and ideas are used only for your project and never shared."],
   ]],
@@ -647,7 +648,9 @@ const FAQ = [
   ]],
   ["Shipping and returns", [
     ["Where do you ship?", `Everything ships from ${esc(data.shop.town)} to addresses in the United States. See <a href="/shipping-returns">Shipping and Returns</a> for details.`],
-    ["Can I return something?", `Shop items can be returned within 30 days. Read the full <a href="/shipping-returns">returns policy</a>.`],
+    ["How much is shipping, and how long does it take?", `Shipping is calculated at checkout, and you'll see the exact amount before you pay. Most pieces are printed to order and ship within a few business days, and most orders arrive within 3 to 10 business days of ordering. Details are on the <a href="/shipping-returns">Shipping and Returns</a> page.`],
+    ["Can I return something?", `Shop items can be returned within 30 days. Custom and personalized pieces are made just for you, so they can't be returned unless something is wrong with them. Read the full <a href="/shipping-returns">returns policy</a>.`],
+    ["What if my order arrives damaged or isn't right?", `Email <a href="mailto:${EMAIL}">${EMAIL}</a> with a photo and your order details. We'll replace it or refund you, and we cover the shipping.`],
   ]],
 ];
 
@@ -704,13 +707,15 @@ ${FAQ.map(([h, qs]) => `<h2>${h}</h2>${qs.map(([q, a]) => faqItem(q, a)).join(""
   ["shipping-returns.html", page({ url: "/shipping-returns", title: "Shipping and Returns", description: "Shipping, processing times and returns for Seawolf Cove orders, shipped from Adrian, Michigan.",
     body: `${simpleHead("Policies", "Shipping and <em>returns</em>", "")}
 ${prose(`<h2>Shipping</h2>
-<ul><li>Orders ship from our workshop in ${esc(data.shop.town)}.</li><li>We currently ship to addresses in the United States.</li><li>Shipping is calculated at checkout before you pay.</li><li>Most pieces are printed to order and ship within a few business days. Custom projects follow the timeline in your approved quote.</li><li>You'll get an email when your order is confirmed.</li></ul>
+<ul><li>Orders ship from our workshop in ${esc(data.shop.town)}.</li><li>We currently ship to addresses in the United States only.</li><li>Shipping is calculated at checkout, and you'll see the exact amount before you pay.</li><li>Most pieces are printed to order, so please allow a few business days for printing, checking and packing before your order ships.</li><li>Once your order ships, most orders arrive within 3 to 10 business days of the day you ordered. The estimate shown at checkout is the one to go by.</li><li>Custom projects follow the timeline in your approved quote.</li><li>You'll get an email when your order is confirmed. Wondering where your order is? Email <a href="mailto:${EMAIL}">${EMAIL}</a> with your name or order details.</li></ul>
+<h2>Changing or canceling an order</h2>
+<p>Because every piece is printed to order, tell us as soon as you can if you need to change or cancel. We can change or cancel an order only if we haven't started printing it. Email <a href="mailto:${EMAIL}">${EMAIL}</a> with your order details.</p>
 <h2>Returns and exchanges</h2>
-<ul><li>Shop items can be returned or exchanged within 30 days of delivery.</li><li>Items must come back unused and in their original condition.</li><li>Return shipping is paid by the buyer.</li><li>To start a return, email <a href="mailto:${EMAIL}">${EMAIL}</a> with your order details.</li></ul>
+<ul><li>Shop items can be returned or exchanged within 30 days of delivery.</li><li>Items must come back unused and in their original condition.</li><li>To start a return, email <a href="mailto:${EMAIL}">${EMAIL}</a> with your order details, and wait for our reply before you send anything back.</li><li>Return shipping is paid by the buyer, unless your item arrived damaged or wasn't what you ordered (see below).</li><li>Once we receive and check your return, we'll refund your original payment method or send your exchange. Your bank may take a few business days to show a refund.</li></ul>
 <h2>Custom and personalized orders</h2>
-<p>Custom and personalized pieces are made to your specifications, so they can't be resold. If something isn't right with a custom order, email us and we'll work with you to make it right.</p>
+<p>Custom and personalized pieces are made to your specifications, so they can't be resold and can't be returned or exchanged because of a change of mind. If something isn't right with a custom order, email us and we'll work with you to fix it.</p>
 <h2>Damaged or wrong item?</h2>
-<p>If your order arrives damaged or isn't what you ordered, email <a href="mailto:${EMAIL}">${EMAIL}</a> with a photo and we'll make it right.</p>`)}` })],
+<p>If your order arrives damaged or isn't what you ordered, email <a href="mailto:${EMAIL}">${EMAIL}</a> with a photo and your order details. We'll replace it or refund you, and we cover the shipping.</p>`)}` })],
 
   ["privacy.html", page({ url: "/privacy", title: "Privacy Policy", description: "How Seawolf Cove collects, uses and protects your information.",
     body: `${simpleHead("Policies", "Privacy <em>policy</em>", `Last updated ${longDate(TODAY)}.`)}
@@ -734,13 +739,24 @@ ${prose(`<p>These terms apply when you browse seawolfcove.com, buy from our shop
 <h2>Orders and payment</h2>
 <p>Payment is taken securely through Stripe when you check out. We may cancel and refund an order if an item can't be made or a price was shown in error.</p>
 <h2>Custom projects and quotes</h2>
-<p>Custom work begins with a quote. A quote is not an order: nothing is made or charged until you approve it. Once approved and paid, the quote becomes your order and follows the timeline we agreed. You confirm you have the right to use any designs, images, logos or files you send us.</p>
+<p>Custom work begins with a quote. A quote is not an order: nothing is made or charged until you approve it. Once approved and paid, the quote becomes your order and follows the timeline we agreed.</p>
+<p>We make custom and replacement parts from the photos, measurements and files you send, so how well a part fits depends on how accurate that information is. We'll tell you if we have doubts, but we can't guarantee that a part will match the original or fit every make and model. We may decline any project, for example if it copies someone else's protected design, logo or trademark, or if it is unsafe or unlawful.</p>
+<h2>Your files and designs</h2>
+<p>You keep ownership of the designs, images, logos and files you send us, and you confirm you have the right to use them. You let us use them only to quote, design, print and ship your project. We don't share them (see our <a href="/privacy">Privacy Policy</a>), and you can ask us to delete them at any time. Designs we create for you remain Seawolf Cove's work unless we agree otherwise in writing. You own the printed item you buy.</p>
 <h2>Shipping and returns</h2>
 <p>Shipping and returns are covered in our <a href="/shipping-returns">Shipping and Returns</a> policy.</p>
-<h2>Use and care</h2>
-<p>Our products are made for everyday household use. Follow the care notes on each product, keep PLA pieces away from high heat, and don't use any item for a purpose it wasn't designed for.</p>
+<h2>Use, care and safety</h2>
+<p>Our products are made for everyday household use. Follow the care notes on each product, keep PLA pieces away from high heat such as hot cars and dishwashers, and don't use any item for a purpose it wasn't designed for.</p>
+<p>Our products are not medical devices, and unless a product page says so they are not intended for food contact, for load-bearing or structural use, or for safety-critical applications such as vehicle, climbing or life-safety equipment. Easy-grip tools like the Pill Popper are everyday convenience tools. They don't replace advice from a doctor, pharmacist or occupational therapist. Some products contain magnets: keep them away from young children and pets, and from anyone with a pacemaker or other implanted medical device. You are responsible for deciding whether a product is suitable for your use.</p>
+<h2>Warranty and liability</h2>
+<p>If something arrives damaged or isn't what you ordered, we'll handle it as described in <a href="/shipping-returns">Shipping and Returns</a>. Apart from that, and to the fullest extent the law allows, our products and this site are provided "as is," without any other warranties, express or implied. Some states don't allow limits on implied warranties, so this may not apply to you.</p>
+<p>To the fullest extent the law allows, Seawolf Cove is not liable for indirect, incidental or consequential damages from the use of our products or this site, and our total liability for any claim about an order is limited to the amount you paid for that order. Nothing in these terms limits any right you have under the law that can't be limited or waived.</p>
 <h2>Designs and content</h2>
 <p>Seawolf Cove designs, photos and site content belong to Seawolf Cove.${data.products.some((p) => p.credit) ? " Designs printed under license from independent designers are credited on their product pages." : ""}</p>
+<h2>Governing law</h2>
+<p>These terms are governed by the laws of the State of Michigan, without regard to its conflict-of-law rules.</p>
+<h2>Changes to these terms</h2>
+<p>We may update these terms from time to time. The date at the top shows when they last changed, and your order is covered by the terms in effect when you placed it.</p>
 <h2>Contact</h2>
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`)}` })],
 

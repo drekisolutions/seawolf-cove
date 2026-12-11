@@ -1,6 +1,36 @@
 # Seawolf Cove website: handoff
 
-## Latest (2026-12-10): reviews now show on the site, "Leave a Review" in the menu
+## Latest (2026-12-10, evening): site cleanup, shipping and terms drafts
+
+Made on branch `site-cleanup-2026-12-10` (not merged to `main` yet, so not live). Run `npm run pages` after pulling; every page, the sitemap and robots.txt are rebuilt from `data/products.json` and `tools/build-pages.mjs`.
+
+**Removed**
+- **Pet Piano Riser**: product, page, sitemap entry and its photos. `/product/pet-piano-riser` redirects to `/shop` (temporary, like the other removed products).
+- **The three $10 starter products** (Custom Design and Print, Print My STL File, Replacement Parts). The quote form and the quote approval page are now the only route for custom work. Their old URLs redirect to `/quote` with the matching project type pre-selected. Their photos stay in `assets/products/` because the home page, department pages and quote page still use them.
+- Side effects: the shop shows 6 products, the Problem Solvers and Design & Prototyping filter chips disappear (they are built from the listed products), and the three department pages show their "Made to order" block with a quote button. The `custom` and `freeShipping` code paths in checkout are no longer used by any product but were left in place.
+
+**Changed**
+- "Leave a Review" is out of the header and the phone menu again (the footer link stays). The phone-menu breakpoint is still 1240 px; it was not changed back.
+- Footer "Custom Orders" is now "Custom Creations", matching the header and the department page. Phone menu "Your account" is now "Your Account".
+- Product photo thumbnails: the button label now includes the photo description ("Show photo 2: ..."). The thumbnail images keep an empty alt on purpose because the button carries the name. The hero stamp also keeps an empty alt: it is decoration.
+- The build date (sitemap lastmod, "Last updated" on Privacy and Terms) now uses the Michigan date, not UTC.
+- FAQ: new "How much does a custom project cost?", "How much is shipping, and how long does it take?" and "What if my order arrives damaged or isn't right?", and the returns answer now mentions custom pieces.
+- Design & Prototyping: the line about printing customer STL files now links to the quote form.
+
+**Shipping and Returns, Terms: drafts for the owner to read before they go live**
+Shipping and Returns now says: US only; shipping calculated at checkout with the exact amount shown before paying (no rate, carrier or flat-rate claim, because the owner expects to move to USPS-calculated rates); a few business days to print and pack; 3 to 10 business days to arrive (the estimate in `lib/checkout.mjs`); changes or cancellations only before printing starts; returns steps and refund wording; custom orders can't be returned for a change of mind; damaged or wrong items are replaced or refunded and we pay the shipping.
+Terms now adds: parts are made from the customer's photos and measurements with no fit guarantee; the right to decline projects; customer files stay theirs and are used only for the project; designs we create stay Seawolf Cove's and the customer owns the printed item; not medical devices and not for food contact, load-bearing or safety-critical use; magnet warning; "as is" warranty disclaimer; liability capped at the order amount; Michigan governing law; changes to terms.
+Decisions for the owner, in order of importance:
+1. Have the Terms (warranty, liability cap, Michigan law, "no safety-critical use") read by a lawyer. They are standard small-shop wording, not legal advice.
+2. Checkout still charges one flat `STANDARD_SHIPPING_CENTS` rate (a $5 placeholder). The owner expects USPS-calculated rates; there is no Shippo or carrier-rate code in the repo yet, so that needs building once the Shippo account exists (rates API at checkout, passed to Stripe as the shipping option). The pages deliberately don't state an amount or a carrier.
+3. Confirm "3 to 10 business days", "replace or refund and we pay shipping", "change or cancel only before printing starts", and "designs we create remain Seawolf Cove's".
+4. Stripe receipts must be switched on for "you'll get an email" to be true. Customers can't use `/account` to find tracking until custom SMTP is set up in Supabase, so the pages don't promise tracking.
+5. Canada: `SHIP_COUNTRIES` in `lib/checkout.mjs` is US only, and the pages say so.
+Not touched: the Privacy page (it still doesn't name Shippo, Vercel, Supabase or the email provider, and gives no retention periods). Reviews can no longer be posted for the removed products' slugs (`/api/reviews` rejects unknown products).
+
+**Checked:** build, JSON-LD, sitemap (18 URLs), every internal link and asset path, and every page served locally. The redirects in `vercel.json` can only be checked on a Vercel deployment.
+
+## Earlier (2026-12-10): reviews now show on the site, "Leave a Review" in the menu
 
 The first live test showed that a review from /leave-a-review (no product attached) appeared nowhere: product pages only list reviews for their own product and the home page only had the Etsy reviews. Fixed:
 

@@ -9,7 +9,11 @@
     { "source": "/product/battery-crate", "destination": "/shop", "permanent": false },
     { "source": "/product/headphone-holder", "destination": "/shop", "permanent": false },
     { "source": "/product/key-turner", "destination": "/shop", "permanent": false },
-    { "source": "/product/cable-organizer", "destination": "/shop", "permanent": false }
+    { "source": "/product/cable-organizer", "destination": "/shop", "permanent": false },
+    { "source": "/product/pet-piano-riser", "destination": "/shop", "permanent": false },
+    { "source": "/product/custom-design", "destination": "/quote?type=Design%20and%20prototyping", "permanent": false },
+    { "source": "/product/print-my-stl", "destination": "/quote?type=Print%20my%20STL%20file", "permanent": false },
+    { "source": "/product/replacement-parts", "destination": "/quote?type=Replacement%20part%20or%20problem%20solver", "permanent": false }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
